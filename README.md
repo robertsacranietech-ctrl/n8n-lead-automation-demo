@@ -28,6 +28,10 @@ I also broke the AI step on purpose by pointing it at a model name that doesn't 
 
 ## How it flows
 
+![Flow diagram: leads and calls in, clean and dedupe, PII guard, local AI summary, review routing, evaluation, run report, plus the MCP tool](diagram.svg)
+
+The Mermaid source for this diagram is in [diagram.md](diagram.md).
+
 ```mermaid
 flowchart TD
     A1[Manual run button] --> B["Load leads and call transcripts, sample files, or data posted by a CRM or form"]
