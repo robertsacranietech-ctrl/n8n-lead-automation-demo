@@ -2,7 +2,7 @@ name: restore-screenshots
 on:
   push:
     paths:
-      - 'screenshots/*.png.b64'
+      - 'screenshots/parts/**'
 permissions:
   contents: write
 jobs:
@@ -11,13 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          for f in screenshots/*.png.b64; do
-            base64 -d "$f" > "${f%.b64}"
+          for n in editor_canvas_workflow execution_10 execution_12 mcp_server_workflow mcp_summarise_subworkflow; do
+            cat screenshots/parts/$n.part.* | base64 -d > screenshots/$n.png
           done
-          ls -l screenshots
+          md5sum screenshots/*.png
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add screenshots/*.png
-          git commit -m "Restore screenshot PNGs from base64" || exit 0
+          git commit -m "Restore screenshot PNGs from base64 parts" || exit 0
           git push
