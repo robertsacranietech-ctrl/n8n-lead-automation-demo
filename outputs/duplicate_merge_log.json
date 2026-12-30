@@ -1,0 +1,50 @@
+[
+  {
+    "lead_key": "tadala.phiri@sample-lodge.example",
+    "merged_lead_ids": [
+      "L001",
+      "L006"
+    ],
+    "kept_as": "Tadala Phiri (SAMPLE)"
+  },
+  {
+    "lead_key": "chikondi.banda@sample-safari.example",
+    "merged_lead_ids": [
+      "L002",
+      "L007"
+    ],
+    "kept_as": "Chikondi Banda (SAMPLE)"
+  },
+  {
+    "lead_key": "grace.mwale@sample-travel.example",
+    "merged_lead_ids": [
+      "L003",
+      "L011"
+    ],
+    "kept_as": "Grace Mwale (SAMPLE)"
+  },
+  {
+    "lead_key": "yamikani.chirwa@sample-tours.example",
+    "merged_lead_ids": [
+      "L004",
+      "L015"
+    ],
+    "kept_as": "Yamikani Chirwa (SAMPLE)"
+  },
+  {
+    "lead_key": "blessings.k@sample-camp.example",
+    "merged_lead_ids": [
+      "L005",
+      "L019"
+    ],
+    "kept_as": "Blessings Kumwenda (SAMPLE)"
+  },
+  {
+    "lead_key": "kondwani.tembo@sample-realty.example",
+    "merged_lead_ids": [
+      "L010",
+      "L023"
+    ],
+    "kept_as": "Kondwani Tembo (SAMPLE)"
+  }
+]

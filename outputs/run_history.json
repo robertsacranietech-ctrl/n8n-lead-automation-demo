@@ -1,0 +1,134 @@
+[
+  {
+    "run_id": "run-2026-12-29T15-47-41-968Z",
+    "finished_at": "2026-12-29T15:48:25.410Z",
+    "trigger": "manual",
+    "leads_in": 25,
+    "unique_leads_after_dedupe": 19,
+    "duplicates_merged": 6,
+    "leads_flagged_missing_info": 1,
+    "calls_in": 6,
+    "calls_with_pii_redacted": 3,
+    "sent_to_review": 1,
+    "ready": 5,
+    "errors": 0,
+    "stored_after_run": {
+      "crm_leads": 19,
+      "ready_call_notes": 5,
+      "needs_review_queue": 1
+    },
+    "new_records_this_run": {
+      "crm_leads": 19,
+      "ready_call_notes": 5,
+      "needs_review_queue": 1
+    },
+    "updated_records_this_run": {
+      "crm_leads": 0,
+      "ready_call_notes": 0,
+      "needs_review_queue": 0
+    },
+    "evaluation_accuracy_pct": 86.7,
+    "evaluation_checks": "26/30",
+    "ai_engine": "local Ollama qwen2.5-1.5b via n8n Basic LLM Chain + Structured Output Parser",
+    "seconds_taken": 43.4
+  },
+  {
+    "run_id": "run-2026-12-29T15-48-28-158Z",
+    "finished_at": "2026-12-29T15:49:13.737Z",
+    "trigger": "manual",
+    "leads_in": 25,
+    "unique_leads_after_dedupe": 19,
+    "duplicates_merged": 6,
+    "leads_flagged_missing_info": 1,
+    "calls_in": 6,
+    "calls_with_pii_redacted": 3,
+    "sent_to_review": 1,
+    "ready": 5,
+    "errors": 0,
+    "stored_after_run": {
+      "crm_leads": 19,
+      "ready_call_notes": 5,
+      "needs_review_queue": 1
+    },
+    "new_records_this_run": {
+      "crm_leads": 0,
+      "ready_call_notes": 0,
+      "needs_review_queue": 0
+    },
+    "updated_records_this_run": {
+      "crm_leads": 19,
+      "ready_call_notes": 5,
+      "needs_review_queue": 1
+    },
+    "evaluation_accuracy_pct": 86.7,
+    "evaluation_checks": "26/30",
+    "ai_engine": "local Ollama qwen2.5-1.5b via n8n Basic LLM Chain + Structured Output Parser",
+    "seconds_taken": 45.6
+  },
+  {
+    "run_id": "run-2026-12-29T15-49-14-155Z",
+    "finished_at": "2026-12-29T15:49:50.247Z",
+    "trigger": "webhook (sample files)",
+    "leads_in": 25,
+    "unique_leads_after_dedupe": 19,
+    "duplicates_merged": 6,
+    "leads_flagged_missing_info": 1,
+    "calls_in": 6,
+    "calls_with_pii_redacted": 3,
+    "sent_to_review": 1,
+    "ready": 5,
+    "errors": 0,
+    "stored_after_run": {
+      "crm_leads": 19,
+      "ready_call_notes": 5,
+      "needs_review_queue": 1
+    },
+    "new_records_this_run": {
+      "crm_leads": 0,
+      "ready_call_notes": 0,
+      "needs_review_queue": 0
+    },
+    "updated_records_this_run": {
+      "crm_leads": 19,
+      "ready_call_notes": 5,
+      "needs_review_queue": 1
+    },
+    "evaluation_accuracy_pct": 86.7,
+    "evaluation_checks": "26/30",
+    "ai_engine": "local Ollama qwen2.5-1.5b via n8n Basic LLM Chain + Structured Output Parser",
+    "seconds_taken": 36.1
+  },
+  {
+    "run_id": "run-2026-12-29T15-51-33-459Z",
+    "finished_at": "2026-12-29T15:52:10.275Z",
+    "trigger": "webhook (sample files)",
+    "leads_in": 25,
+    "unique_leads_after_dedupe": 19,
+    "duplicates_merged": 6,
+    "leads_flagged_missing_info": 1,
+    "calls_in": 6,
+    "calls_with_pii_redacted": 3,
+    "sent_to_review": 1,
+    "ready": 5,
+    "errors": 0,
+    "stored_after_run": {
+      "crm_leads": 19,
+      "ready_call_notes": 5,
+      "needs_review_queue": 1
+    },
+    "new_records_this_run": {
+      "crm_leads": 0,
+      "ready_call_notes": 0,
+      "needs_review_queue": 0
+    },
+    "updated_records_this_run": {
+      "crm_leads": 19,
+      "ready_call_notes": 5,
+      "needs_review_queue": 1
+    },
+    "evaluation_accuracy_pct": 86.7,
+    "evaluation_checks": "26/30",
+    "ai_engine": "local Ollama qwen2.5-1.5b via n8n Basic LLM Chain + Structured Output Parser",
+    "seconds_taken": 36.8
+  }
+]

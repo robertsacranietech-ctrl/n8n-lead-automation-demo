@@ -1,0 +1,194 @@
+{
+  "updatedAt": "2026-12-29T15:50:18.532Z",
+  "createdAt": "2026-12-29T15:50:18.532Z",
+  "id": "epcjIKIaY1f4QffT",
+  "name": "Summarise one call (sub-workflow for MCP tool)",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "name": "When called by the MCP tool",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "s1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// PII guard for the MCP tool: redact emails and phones before the model sees the transcript.\nconst emailRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi;\nconst phoneRe = /\\+?\\d[\\d\\s().-]{7,}\\d/g;\nreturn $input.all().map(it => {\n  let emails = 0, phones = 0;\n  let t = String(it.json.transcript || it.json.query || '');\n  t = t.replace(emailRe, () => { emails++; return '[EMAIL REDACTED]'; });\n  t = t.replace(phoneRe, m => { if (m.replace(/\\D/g, '').length < 9) return m; phones++; return '[PHONE REDACTED]'; });\n  return { json: { transcript_redacted: t, pii_redactions: emails + phones } };\n});"
+      },
+      "name": "PII guard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "id": "s2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Transcript:\n{{ $json.transcript_redacted }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You extract structured notes from sales call transcripts. summary: one or two sentences about what the prospect needs. action_items: list of concrete tasks agreed on the call. next_step: the single next agreed step, or an empty string if no next step was agreed. missing_info: list from [budget, decision_maker, timeline, contact_details] that the call did not establish, plus clear_outcome if no clear next step was agreed. confidence: a number from 0 to 1, how sure you are that your notes are correct and the next step is clear. Some contact details are replaced by [EMAIL REDACTED] or [PHONE REDACTED]; treat those as present."
+            }
+          ]
+        }
+      },
+      "name": "AI: summarise call (Basic LLM Chain)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        460,
+        0
+      ],
+      "id": "s3",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5-1.5b",
+        "options": {
+          "temperature": 0,
+          "numPredict": 400
+        }
+      },
+      "name": "Local model: Ollama qwen2.5-1.5b",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        400,
+        220
+      ],
+      "id": "s4",
+      "credentials": {
+        "ollamaApi": {
+          "id": "N1nGQuCx640zPJTd",
+          "name": "Ollama local (demo)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"summary\": {\n      \"type\": \"string\"\n    },\n    \"action_items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"next_step\": {\n      \"type\": \"string\"\n    },\n    \"missing_info\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"confidence\": {\n      \"type\": \"number\"\n    }\n  },\n  \"required\": [\n    \"summary\",\n    \"action_items\",\n    \"next_step\",\n    \"missing_info\",\n    \"confidence\"\n  ],\n  \"additionalProperties\": false\n}",
+        "autoFix": true
+      },
+      "name": "Structured Output Parser (auto-fix)",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        220
+      ],
+      "id": "s5"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate against the schema and apply the same review rules as the main workflow.\nconst THRESHOLD = 0.7;\nconst red = $('PII guard').all();\nfunction validate(o) {\n  const errs = [];\n  if (!o || typeof o !== 'object' || Array.isArray(o)) return ['output is not a JSON object'];\n  if (typeof o.summary !== 'string' || !o.summary.trim()) errs.push('summary missing');\n  if (!Array.isArray(o.action_items)) errs.push('action_items must be a list');\n  if (typeof o.next_step !== 'string') errs.push('next_step must be text');\n  if (!Array.isArray(o.missing_info)) errs.push('missing_info must be a list');\n  if (typeof o.confidence !== 'number' || o.confidence < 0 || o.confidence > 1) errs.push('confidence must be 0 to 1');\n  return errs;\n}\nreturn $input.all().map((it, i) => {\n  let o = it.json.output !== undefined ? it.json.output : it.json;\n  if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { o = null; } }\n  const errs = it.json.error ? ['AI step failed'] : validate(o);\n  const said = String(red[i] ? red[i].json.transcript_redacted : '').toLowerCase();\n  const hedges = [\"we'll see\", 'let me think', 'not sure', 'maybe later', 'no idea'].filter(h => said.includes(h));\n  const reasons = [];\n  if (errs.length) reasons.push('invalid or failed AI output');\n  else {\n    if (o.confidence < THRESHOLD) reasons.push('low confidence');\n    if (!o.next_step.trim()) reasons.push('no clear next step');\n  }\n  if (hedges.length) reasons.push('prospect sounded undecided (' + hedges.join(', ') + ')');\n  return { json: {\n    summary: errs.length ? '' : o.summary,\n    action_items: errs.length ? [] : o.action_items,\n    next_step: errs.length ? '' : o.next_step,\n    missing_info: errs.length ? [] : o.missing_info,\n    confidence: errs.length ? null : o.confidence,\n    route: reasons.length ? 'needs_review' : 'ready',\n    review_reasons: reasons,\n    schema_errors: errs,\n    pii_redactions: red[i] ? red[i].json.pii_redactions : 0,\n    transcript_sent_to_model: red[i] ? red[i].json.transcript_redacted : '',\n  } };\n});"
+      },
+      "name": "Validate and decide review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "s6"
+    }
+  ],
+  "connections": {
+    "When called by the MCP tool": {
+      "main": [
+        [
+          {
+            "node": "PII guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PII guard": {
+      "main": [
+        [
+          {
+            "node": "AI: summarise call (Basic LLM Chain)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: summarise call (Basic LLM Chain)": {
+      "main": [
+        [
+          {
+            "node": "Validate and decide review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local model: Ollama qwen2.5-1.5b": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI: summarise call (Basic LLM Chain)",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser (auto-fix)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser (auto-fix)": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI: summarise call (Basic LLM Chain)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "8156ea21-bf73-40ff-be40-eb35fc585bc8",
+  "activeVersionId": "8156ea21-bf73-40ff-be40-eb35fc585bc8",
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

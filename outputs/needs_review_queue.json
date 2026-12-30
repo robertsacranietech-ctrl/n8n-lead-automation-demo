@@ -1,0 +1,30 @@
+{
+  "C004": {
+    "call_id": "C004",
+    "lead_key": "yamikani.chirwa@sample-tours.example",
+    "lead_name": "Yamikani Chirwa (SAMPLE)",
+    "call_date": "2026-12-19",
+    "route": "needs_review",
+    "review_reasons": [
+      "prospect sounded undecided (we'll see, let me think, not sure, maybe later)"
+    ],
+    "schema_errors": [],
+    "ai_failed": false,
+    "summary": "The trial connection dropped twice and the other person is unsure about the details.",
+    "action_items": [
+      "Resend the details",
+      "Discuss the next steps"
+    ],
+    "next_step": "Resend the details",
+    "missing_info": [
+      "budget",
+      "decision_maker",
+      "timeline"
+    ],
+    "confidence": 0.9,
+    "transcript_sent_to_model": "Rep: Yamikani, how did the trial go? Yamikani: Honestly the connection dropped twice and I couldn't hear half of it. Rep: Sorry about that. Yamikani: And the other thing, the one from before, I'm not sure. Maybe later. Rep: Do you want me to resend the details? Yamikani: We'll see. Let me think.",
+    "pii_redactions": 0,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b",
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  }
+}

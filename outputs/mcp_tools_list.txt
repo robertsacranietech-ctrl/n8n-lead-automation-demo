@@ -1,0 +1,3 @@
+event: message
+data: {"result":{"tools":[{"name":"Tool_summarise_this_call","description":"Summarise a sales call transcript. Input: transcript (text). Returns JSON with summary, action_items, next_step, missing_info, confidence, and whether a human should review it. Emails and phone numbers are redacted before the local model sees the text.","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"input":{"type":"string"}},"additionalProperties":true}}]},"jsonrpc":"2.0","id":2}
+

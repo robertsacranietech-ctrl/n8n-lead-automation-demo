@@ -1,0 +1,33 @@
+{
+  "run_id": "run-2026-12-29T15-47-32-147Z",
+  "finished_at": "2026-12-29T15:47:36.402Z",
+  "trigger": "manual",
+  "leads_in": 25,
+  "unique_leads_after_dedupe": 19,
+  "duplicates_merged": 6,
+  "leads_flagged_missing_info": 1,
+  "calls_in": 6,
+  "calls_with_pii_redacted": 3,
+  "sent_to_review": 6,
+  "ready": 0,
+  "errors": 6,
+  "stored_after_run": {
+    "crm_leads": 19,
+    "ready_call_notes": 0,
+    "needs_review_queue": 6
+  },
+  "new_records_this_run": {
+    "crm_leads": 0,
+    "ready_call_notes": 0,
+    "needs_review_queue": 5
+  },
+  "updated_records_this_run": {
+    "crm_leads": 19,
+    "ready_call_notes": 0,
+    "needs_review_queue": 1
+  },
+  "evaluation_accuracy_pct": 26.7,
+  "evaluation_checks": "8/30",
+  "ai_engine": "local Ollama qwen2.5-1.5b via n8n Basic LLM Chain + Structured Output Parser",
+  "seconds_taken": 4.3
+}

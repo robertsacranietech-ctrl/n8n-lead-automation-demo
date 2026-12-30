@@ -1,0 +1,47 @@
+status success 2026-12-29T15:47:32.135Z 2026-12-29T15:47:36.404Z
+--- Run demo (manual): success 0ms items=[1]
+--- Load sample leads and calls: success 7ms items=[1]
+--- Clean and dedupe leads: success 6ms items=[1]
+--- PII guard: redact emails and phones: success 11ms items=[6]
+--- Local model: Ollama qwen2.5-1.5b: error 15ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 20ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 17ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 10ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 9ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 2ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 17ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 17ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 12ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 11ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 7ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 2ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 8ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 16ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 12ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 10ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 5ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- Local model: Ollama qwen2.5-1.5b: error 2ms items=[]
+   err: The resource you are requesting could not be found model 'model-that-does-not-exist' not found
+--- AI: summarise call (Basic LLM Chain): success 4193ms items=[0, 6]
+--- Log AI failures (error branch): success 12ms items=[6]
+--- Validate JSON and route: success 13ms items=[1]
+--- Evaluation: score against labelled answers: success 9ms items=[1]
+--- Save queues, error log and run report: success 10ms items=[1]
+--- Reply to webhook with run report: success 1ms items=[1]

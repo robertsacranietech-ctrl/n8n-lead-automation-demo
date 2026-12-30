@@ -1,0 +1,86 @@
+{
+  "updatedAt": "2026-12-29T15:52:27.329Z",
+  "createdAt": "2026-12-29T15:50:31.010Z",
+  "id": "h2iv5NVOld2b6aYl",
+  "name": "MCP server: summarise this call (demo)",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "lead-demo-mcp",
+        "authentication": "none"
+      },
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "m1",
+      "webhookId": "lead-demo-mcp"
+    },
+    {
+      "parameters": {
+        "name": "summarise_this_call",
+        "description": "Summarise a sales call transcript. Input: transcript (text). Returns JSON with summary, action_items, next_step, missing_info, confidence, and whether a human should review it. Emails and phone numbers are redacted before the local model sees the text.",
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "epcjIKIaY1f4QffT"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "transcript": "={{ $fromAI('transcript', 'The full sales call transcript to summarise', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "name": "Tool: summarise_this_call",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        100,
+        0
+      ],
+      "id": "m2"
+    }
+  ],
+  "connections": {
+    "Tool: summarise_this_call": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "627ec988-9f93-4aa7-8a8e-40b227de5f93",
+  "activeVersionId": "627ec988-9f93-4aa7-8a8e-40b227de5f93",
+  "versionCounter": 2,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

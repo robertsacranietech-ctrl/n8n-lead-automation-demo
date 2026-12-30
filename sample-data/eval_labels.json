@@ -1,0 +1,61 @@
+[
+  {
+    "call_id": "C001",
+    "expected_next_step": "Email the quote by Tuesday, then Google Meet on Thursday at 10 to go through it",
+    "next_step_keywords": [
+      "quote"
+    ],
+    "clear_next_step": true,
+    "budget_mentioned": false,
+    "notes": "Clear agreement: quote by Tuesday, Meet Thursday 10."
+  },
+  {
+    "call_id": "C002",
+    "expected_next_step": "Call Chikondi back next week, not before Wednesday, after she talks to her partner",
+    "next_step_keywords": [
+      "call",
+      "back"
+    ],
+    "clear_next_step": true,
+    "budget_mentioned": false,
+    "notes": "Budget unknown, partner decides money."
+  },
+  {
+    "call_id": "C003",
+    "expected_next_step": "Send a proposal with two options, including staff training, by Friday",
+    "next_step_keywords": [
+      "proposal"
+    ],
+    "clear_next_step": true,
+    "budget_mentioned": true,
+    "notes": "Budget about USD 800 stated."
+  },
+  {
+    "call_id": "C004",
+    "expected_next_step": "",
+    "next_step_keywords": [],
+    "clear_next_step": false,
+    "budget_mentioned": false,
+    "notes": "Call dropped twice, prospect non-committal. Should go to a human."
+  },
+  {
+    "call_id": "C005",
+    "expected_next_step": "Email Esther in the second week of January, do not call",
+    "next_step_keywords": [
+      "january"
+    ],
+    "clear_next_step": true,
+    "budget_mentioned": false,
+    "notes": "Nothing signed before January."
+  },
+  {
+    "call_id": "C006",
+    "expected_next_step": "Send the quote and a sample confirmation message today",
+    "next_step_keywords": [
+      "quote"
+    ],
+    "clear_next_step": true,
+    "budget_mentioned": true,
+    "notes": "Setup about USD 600 mentioned."
+  }
+]

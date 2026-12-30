@@ -1,0 +1,134 @@
+{
+  "C001": {
+    "call_id": "C001",
+    "lead_key": "tadala.phiri@sample-lodge.example",
+    "lead_name": "Tadala Phiri (SAMPLE)",
+    "call_date": "2026-12-18",
+    "route": "ready",
+    "review_reasons": [],
+    "schema_errors": [],
+    "ai_failed": false,
+    "summary": "The prospect needs a solution to consolidate inquiries from their website and send a quote for 40 rooms at the lodge.",
+    "action_items": [
+      "Send a quote for the lodge, about 40 rooms",
+      "Schedule a Google Meet on Thursday at 10 to go through the quote"
+    ],
+    "next_step": "Send the quote to Tadala's work email",
+    "missing_info": [
+      "budget",
+      "decision_maker",
+      "timeline",
+      "contact_details"
+    ],
+    "confidence": 0.9,
+    "transcript_sent_to_model": "Rep: Thanks for your time Tadala. You said enquiries from your website get lost? Tadala: Yes, they come into three different inboxes and nobody owns them. We lose maybe five or six bookings a month. Rep: We can pull all three into one list and flag anything unanswered after 24 hours. Tadala: That sounds right. Can you send a quote for the lodge, about 40 rooms? Rep: Sure. I'll email the quote by Tuesday and we can do a Google Meet on Thursday at 10 to go through it. Tadala: Thursday works. Send it to my work email, [EMAIL REDACTED].",
+    "pii_redactions": 1,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b",
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "C002": {
+    "call_id": "C002",
+    "lead_key": "chikondi.banda@sample-safari.example",
+    "lead_name": "Chikondi Banda (SAMPLE)",
+    "call_date": "2026-12-18",
+    "route": "ready",
+    "review_reasons": [],
+    "schema_errors": [],
+    "ai_failed": false,
+    "summary": "The prospect needs to discuss the booking spreadsheet with their partner, who handles the money, and set a budget.",
+    "action_items": [
+      "Call [PHONE REDACTED] to discuss the booking spreadsheet and set a budget."
+    ],
+    "next_step": "Call [PHONE REDACTED] to discuss the booking spreadsheet and set a budget.",
+    "missing_info": [
+      "budget",
+      "decision_maker",
+      "timeline",
+      "contact_details"
+    ],
+    "confidence": 0.9,
+    "transcript_sent_to_model": "Rep: Chikondi, last time you mentioned the booking spreadsheet. Chikondi: It's a mess, two staff edit it and we get double bookings. Rep: We could move it to a proper CRM with duplicate checks. Chikondi: Maybe. I need to talk to my partner first, she handles the money. I can't give you a budget today. Rep: No problem. I'll call you back next week to see what she says. Chikondi: Fine, but not before Wednesday. Rep: Is [PHONE REDACTED] still your best number? Chikondi: Yes, call that one.",
+    "pii_redactions": 1,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b",
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "C003": {
+    "call_id": "C003",
+    "lead_key": "grace.mwale@sample-travel.example",
+    "lead_name": "Grace Mwale (SAMPLE)",
+    "call_date": "2026-12-19",
+    "route": "ready",
+    "review_reasons": [],
+    "schema_errors": [],
+    "ai_failed": false,
+    "summary": "The prospect needs automatic replies to tour enquiries and a weekly report of where leads come from.",
+    "action_items": [
+      "Send a proposal with two options by Friday",
+      "Include training for the two staff"
+    ],
+    "next_step": "Send the proposal and training details",
+    "missing_info": [
+      "Budget",
+      "Decision maker",
+      "Timeline",
+      "Contact details"
+    ],
+    "confidence": 0.9,
+    "transcript_sent_to_model": "Rep: Hi Grace, following up from the trade show. Grace: Yes. We want automatic replies to tour enquiries and a weekly report of where leads come from. Budget is around 800 US dollars for setup. Rep: Good, that's workable. I'll send a proposal with two options by Friday. Grace: Please also include training for my two staff. Rep: Will do, training included.",
+    "pii_redactions": 0,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b",
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "C005": {
+    "call_id": "C005",
+    "lead_key": "esther.nyirenda@sample-events.example",
+    "lead_name": "Esther Nyirenda (SAMPLE)",
+    "call_date": "2026-12-20",
+    "route": "ready",
+    "review_reasons": [],
+    "schema_errors": [],
+    "ai_failed": false,
+    "summary": "The prospect needs to set automatic reminders for unpaid invoices, as their accountant is on leave until January.",
+    "action_items": [
+      "Check in with the prospect in the second week of January via email at [EMAIL REDACTED]."
+    ],
+    "next_step": "Check in with the prospect in the second week of January via email at [EMAIL REDACTED].",
+    "missing_info": [
+      "budget",
+      "decision_maker",
+      "timeline",
+      "contact_details"
+    ],
+    "confidence": 0.9,
+    "transcript_sent_to_model": "Rep: Esther, you asked about chasing unpaid invoices. Esther: Yes, we send reminders by hand and forget. Rep: We can set reminders to go out automatically at 7, 14 and 30 days. Esther: Good. Our accountant is on leave until January though, so nothing can be signed before then. Rep: Understood. I'll check in with you in the second week of January. Esther: Yes, email me then at [EMAIL REDACTED], don't call.",
+    "pii_redactions": 1,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b",
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "C006": {
+    "call_id": "C006",
+    "lead_key": "limbani.mvula@sample-clinic.example",
+    "lead_name": "Limbani Mvula (SAMPLE)",
+    "call_date": "2026-12-21",
+    "route": "ready",
+    "review_reasons": [],
+    "schema_errors": [],
+    "ai_failed": false,
+    "summary": "Limbani needs to set up a system that sends form entries straight into their calendar and texts a confirmation.",
+    "action_items": [
+      "Send the quote and a sample confirmation message to the clinic manager on Monday"
+    ],
+    "next_step": "Send the quote and confirmation message today",
+    "missing_info": [
+      "budget",
+      "decision_maker",
+      "timeline",
+      "contact_details"
+    ],
+    "confidence": 0.9,
+    "transcript_sent_to_model": "Rep: Limbani, thanks for joining. Limbani: We get patient appointment requests on a form and someone retypes them. Rep: We can send form entries straight into your calendar and text a confirmation. Limbani: How much? Rep: Setup would be about 600 dollars. Limbani: OK. Send the quote and a sample confirmation message. I'll review with the clinic manager on Monday. Rep: Sending today.",
+    "pii_redactions": 0,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b",
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  }
+}

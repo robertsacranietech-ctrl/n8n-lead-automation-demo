@@ -1,0 +1,374 @@
+{
+  "updatedAt": "2026-12-29T15:47:41.902Z",
+  "createdAt": "2026-12-29T15:43:59.568Z",
+  "id": "0WJ5QBG0jqRy773T",
+  "name": "Lead intake, dedupe and AI call notes (demo)",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Run demo (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "n1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook: CRM or form posts leads",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        200
+      ],
+      "id": "n2",
+      "webhookId": "lead-intake-demo"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Load the sample leads and call transcripts (or use data posted to the webhook).\nconst fs = require('fs');\n// Folder holding sample-data/ and outputs/. Set DEMO_BASE to the cloned repo folder.\nconst BASE = process.env.DEMO_BASE || '.';\nconst started = Date.now();\n\nfunction parseCsv(text) {\n  const rows = []; let row = []; let field = ''; let q = false;\n  for (let i = 0; i < text.length; i++) {\n    const c = text[i];\n    if (q) {\n      if (c === '\"') { if (text[i + 1] === '\"') { field += '\"'; i++; } else q = false; }\n      else field += c;\n    } else if (c === '\"') q = true;\n    else if (c === ',') { row.push(field); field = ''; }\n    else if (c === '\\n') { row.push(field); rows.push(row); row = []; field = ''; }\n    else if (c !== '\\r') field += c;\n  }\n  if (field.length || row.length) { row.push(field); rows.push(row); }\n  const header = rows.shift().map(h => h.trim());\n  return rows.filter(r => r.some(v => v !== '')).map(r => Object.fromEntries(header.map((h, i) => [h, (r[i] ?? '').trim()])));\n}\n\nconst trig = $input.first().json;\nconst body = trig.body && typeof trig.body === 'object' ? trig.body : {};\nconst fromWebhook = Array.isArray(body.leads) || Array.isArray(body.calls);\nconst leads = Array.isArray(body.leads) ? body.leads : parseCsv(fs.readFileSync(BASE + '/sample-data/leads.csv', 'utf8'));\nconst calls = Array.isArray(body.calls) ? body.calls : parseCsv(fs.readFileSync(BASE + '/sample-data/calls.csv', 'utf8'));\nconst runId = 'run-' + new Date(started).toISOString().replace(/[:.]/g, '-');\nreturn [{ json: { run_id: runId, started_ms: started, trigger: fromWebhook ? 'webhook (posted data)' : (trig.headers ? 'webhook (sample files)' : 'manual'), leads, calls } }];"
+      },
+      "name": "Load sample leads and calls",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        100
+      ],
+      "id": "n3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clean and dedupe leads: normalise email/phone, merge duplicates, flag missing key info.\nconst src = $input.first().json;\nconst leads = src.leads;\n\nconst normEmail = e => String(e || '').trim().toLowerCase().replace(/\\s+/g, '');\nfunction normPhone(p) {\n  let d = String(p || '').replace(/\\D/g, '');\n  if (!d) return '';\n  if (d.startsWith('265')) d = d.slice(3);\n  if (d.startsWith('0')) d = d.slice(1);\n  return '+265' + d;\n}\n\n// Union-find so records linked by email OR phone end up in one group.\nconst parent = leads.map((_, i) => i);\nconst find = i => (parent[i] === i ? i : (parent[i] = find(parent[i])));\nconst union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };\nconst byEmail = {}, byPhone = {};\nconst prepped = leads.map((l, i) => ({ ...l, email_norm: normEmail(l.email), phone_norm: normPhone(l.phone), _i: i }));\nfor (const l of prepped) {\n  if (l.email_norm) { if (l.email_norm in byEmail) union(byEmail[l.email_norm], l._i); else byEmail[l.email_norm] = l._i; }\n  if (l.phone_norm) { if (l.phone_norm in byPhone) union(byPhone[l.phone_norm], l._i); else byPhone[l.phone_norm] = l._i; }\n}\nconst groups = {};\nfor (const l of prepped) { const g = find(l._i); (groups[g] ||= []).push(l); }\n\nconst clean = [];\nconst dupLog = [];\nfor (const g of Object.values(groups)) {\n  g.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.lead_id.localeCompare(b.lead_id));\n  const merged = {\n    lead_key: '',\n    lead_ids: g.map(x => x.lead_id),\n    full_name: '', email: '', phone: '', company: '', sources: [], first_seen: g[0].created_at,\n    merged_count: g.length,\n  };\n  for (const x of g) {\n    if (!merged.email && x.email_norm) merged.email = x.email_norm;\n    if (!merged.phone && x.phone_norm) merged.phone = x.phone_norm;\n    if (!merged.company && x.company) merged.company = x.company;\n    if (x.source && !merged.sources.includes(x.source)) merged.sources.push(x.source);\n    // prefer the longest name (\"Chikondi Banda\" beats \"C. Banda\")\n    if ((x.full_name || '').length > merged.full_name.length) merged.full_name = x.full_name;\n  }\n  merged.lead_key = merged.email || merged.phone || merged.lead_ids[0];\n  const missing = [];\n  if (!merged.full_name) missing.push('name');\n  if (!merged.email) missing.push('email');\n  if (!merged.phone) missing.push('phone');\n  merged.missing_fields = missing;\n  merged.needs_info = missing.length > 0;\n  clean.push(merged);\n  if (g.length > 1) dupLog.push({ lead_key: merged.lead_key, merged_lead_ids: merged.lead_ids, kept_as: merged.full_name });\n}\nclean.sort((a, b) => a.lead_ids[0].localeCompare(b.lead_ids[0]));\n\n// Link each call to its cleaned lead by email or phone.\nconst calls = src.calls.map(c => {\n  const e = normEmail(c.lead_email), p = normPhone(c.lead_phone);\n  const lead = clean.find(l => (e && l.email === e) || (p && l.phone === p)) || null;\n  return { ...c, lead_key: lead ? lead.lead_key : '', lead_name: lead ? lead.full_name : '', lead_missing_fields: lead ? lead.missing_fields : ['lead_not_found'] };\n});\n\nreturn [{ json: { ...src, clean_leads: clean, calls, stats: { leads_in: leads.length, unique_leads: clean.length, duplicates_merged: leads.length - clean.length, leads_missing_info: clean.filter(l => l.needs_info).length }, duplicate_log: dupLog } }];"
+      },
+      "name": "Clean and dedupe leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        100
+      ],
+      "id": "n4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// PII guard: redact emails and phone numbers from transcripts before they reach the model.\nconst src = $input.first().json;\nconst emailRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi;\nconst phoneRe = /\\+?\\d[\\d\\s().-]{7,}\\d/g;\nconst log = [];\nconst out = src.calls.map(c => {\n  let emails = 0, phones = 0;\n  let t = String(c.transcript || '');\n  t = t.replace(emailRe, () => { emails++; return '[EMAIL REDACTED]'; });\n  t = t.replace(phoneRe, m => { if (m.replace(/\\D/g, '').length < 9) return m; phones++; return '[PHONE REDACTED]'; });\n  if (emails || phones) log.push({ call_id: c.call_id, emails_redacted: emails, phones_redacted: phones });\n  return { json: { ...c, transcript_redacted: t, pii_redactions: emails + phones, _ctx: { run_id: src.run_id, started_ms: src.started_ms, trigger: src.trigger, stats: src.stats, clean_leads: src.clean_leads, duplicate_log: src.duplicate_log, pii_log: log } } };\n});\n// attach the full log to every item (log is complete after the loop)\nfor (const o of out) o.json._ctx.pii_log = log;\nreturn out;"
+      },
+      "name": "PII guard: redact emails and phones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        100
+      ],
+      "id": "n5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Transcript:\\n{{ $json.transcript_redacted }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "You extract structured notes from sales call transcripts. summary: one or two sentences about what the prospect needs. action_items: list of concrete tasks agreed on the call. next_step: the single next agreed step, or an empty string if no next step was agreed. missing_info: list from [budget, decision_maker, timeline, contact_details] that the call did not establish, plus clear_outcome if no clear next step was agreed. confidence: a number from 0 to 1, how sure you are that your notes are correct and the next step is clear. Some contact details are replaced by [EMAIL REDACTED] or [PHONE REDACTED]; treat those as present."
+            }
+          ]
+        }
+      },
+      "name": "AI: summarise call (Basic LLM Chain)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        980,
+        100
+      ],
+      "id": "n6",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5-1.5b",
+        "options": {
+          "temperature": 0,
+          "numPredict": 400
+        }
+      },
+      "name": "Local model: Ollama qwen2.5-1.5b",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        900,
+        340
+      ],
+      "id": "n7",
+      "credentials": {
+        "ollamaApi": {
+          "id": "N1nGQuCx640zPJTd",
+          "name": "Ollama local (demo)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"summary\": {\n      \"type\": \"string\"\n    },\n    \"action_items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"next_step\": {\n      \"type\": \"string\"\n    },\n    \"missing_info\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"confidence\": {\n      \"type\": \"number\"\n    }\n  },\n  \"required\": [\n    \"summary\",\n    \"action_items\",\n    \"next_step\",\n    \"missing_info\",\n    \"confidence\"\n  ],\n  \"additionalProperties\": false\n}",
+        "autoFix": true
+      },
+      "name": "Structured Output Parser (auto-fix)",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1100,
+        340
+      ],
+      "id": "n8"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate the AI JSON against the schema, then decide: ready, or needs a human.\nconst THRESHOLD = 0.7;\nlet items = [];\ntry { items = $('AI: summarise call (Basic LLM Chain)').all(); } catch (e) { items = []; }\nlet failed = [];\ntry { failed = $('Log AI failures (error branch)').all().map(x => x.json).filter(x => x.call_id); } catch (e) { failed = []; }\nconst red = $('PII guard: redact emails and phones').all();\nconst ctx = red[0].json._ctx;\n\nfunction validate(o) {\n  const errs = [];\n  if (!o || typeof o !== 'object' || Array.isArray(o)) return ['output is not a JSON object'];\n  if (typeof o.summary !== 'string' || !o.summary.trim()) errs.push('summary missing or not text');\n  if (!Array.isArray(o.action_items) || !o.action_items.every(x => typeof x === 'string')) errs.push('action_items must be a list of text');\n  if (typeof o.next_step !== 'string') errs.push('next_step must be text');\n  if (!Array.isArray(o.missing_info) || !o.missing_info.every(x => typeof x === 'string')) errs.push('missing_info must be a list of text');\n  if (typeof o.confidence !== 'number' || o.confidence < 0 || o.confidence > 1) errs.push('confidence must be a number from 0 to 1');\n  return errs;\n}\n\nconst results = [];\nfor (let i = 0; i < red.length; i++) {\n  const c = red[i].json;\n  const f = failed.find(x => x.call_id === c.call_id);\n  const okItem = items.find(x => x.json && x.json.output !== undefined) && items.length === red.length ? items[i].json : (items[i] ? items[i].json : {});\n  const ai = f ? {} : okItem;\n  const aiError = f ? f.error : '';\n  let parsed = ai.output !== undefined ? ai.output : ai;\n  if (typeof parsed === 'string') { try { parsed = JSON.parse(parsed); } catch (e) { parsed = { _unparsed: parsed }; } }\n  const errs = aiError ? ['AI step failed: ' + aiError] : validate(parsed);\n  const reasons = [];\n  if (errs.length) reasons.push('invalid or failed AI output');\n  else {\n    if (parsed.confidence < THRESHOLD) reasons.push('confidence ' + parsed.confidence + ' below ' + THRESHOLD);\n    if (!parsed.next_step.trim()) reasons.push('no clear next step');\n    if (parsed.missing_info.map(s => s.toLowerCase()).includes('clear_outcome')) reasons.push('model flagged unclear outcome');\n  }\n  // The small local model gave 0.9 confidence on every call, including the vague one,\n  // so also look for hedge words in the prospect's own lines.\n  const hedges = [\"we'll see\", 'let me think', 'not sure', 'maybe later', 'no idea'];\n  const said = String(c.transcript_redacted || '').toLowerCase();\n  const hit = hedges.filter(h => said.includes(h));\n  if (hit.length) reasons.push('prospect sounded undecided (' + hit.join(', ') + ')');\n  if ((c.lead_missing_fields || []).length) reasons.push('lead record missing: ' + c.lead_missing_fields.join(', '));\n  results.push({\n    call_id: c.call_id,\n    lead_key: c.lead_key,\n    lead_name: c.lead_name,\n    call_date: c.call_date,\n    route: reasons.length ? 'needs_review' : 'ready',\n    review_reasons: reasons,\n    schema_errors: errs,\n    ai_failed: !!aiError,\n    summary: errs.length ? '' : parsed.summary,\n    action_items: errs.length ? [] : parsed.action_items,\n    next_step: errs.length ? '' : parsed.next_step,\n    missing_info: errs.length ? [] : parsed.missing_info,\n    confidence: errs.length ? null : parsed.confidence,\n    transcript_sent_to_model: c.transcript_redacted,\n    pii_redactions: c.pii_redactions,\n    ai_engine: 'n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b',\n  });\n}\nreturn [{ json: { ctx, results } }];"
+      },
+      "name": "Validate JSON and route",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        100
+      ],
+      "id": "n9"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Evaluation: score the AI output against hand-written expected answers.\nconst fs = require('fs');\n// Folder holding sample-data/ and outputs/. Set DEMO_BASE to the cloned repo folder.\nconst BASE = process.env.DEMO_BASE || '.';\nconst { ctx, results } = $input.first().json;\nconst labels = JSON.parse(fs.readFileSync(BASE + '/sample-data/eval_labels.json', 'utf8'));\nconst rows = [];\nfor (const lab of labels) {\n  const r = results.find(x => x.call_id === lab.call_id);\n  if (!r) continue;\n  const text = (r.next_step + ' ' + r.action_items.join(' ')).toLowerCase();\n  const checks = {\n    valid_json: r.schema_errors.length === 0,\n    summary_present: !!r.summary,\n    clear_next_step_correct: lab.clear_next_step ? !!r.next_step.trim() : !r.next_step.trim(),\n    next_step_on_topic: lab.next_step_keywords.length ? lab.next_step_keywords.some(k => text.includes(k)) : !r.next_step.trim(),\n    budget_detected_correctly: lab.budget_mentioned ? !r.missing_info.map(s => s.toLowerCase()).includes('budget') : true,\n  };\n  const passed = Object.values(checks).filter(Boolean).length;\n  rows.push({ call_id: lab.call_id, expected_next_step: lab.expected_next_step, ai_next_step: r.next_step, ai_missing_info: r.missing_info, ai_confidence: r.confidence, checks, score: passed + '/' + Object.keys(checks).length, passed, total: Object.keys(checks).length });\n}\nconst passed = rows.reduce((a, b) => a + b.passed, 0), total = rows.reduce((a, b) => a + b.total, 0);\nconst evaluation = { labelled_calls: rows.length, checks_passed: passed, checks_total: total, accuracy_pct: total ? Math.round(1000 * passed / total) / 10 : null, rows };\nreturn [{ json: { ctx, results, evaluation } }];"
+      },
+      "name": "Evaluation: score against labelled answers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        100
+      ],
+      "id": "n10"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Save outputs idempotently (keyed by lead or call id), log errors, write the run report.\nconst fs = require('fs');\n// Folder holding sample-data/ and outputs/. Set DEMO_BASE to the cloned repo folder.\nconst OUT = (process.env.DEMO_BASE || '.') + '/outputs';\nfs.mkdirSync(OUT, { recursive: true });\nconst { ctx, results, evaluation } = $input.first().json;\n\nfunction readJson(p, fallback) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { return fallback; } }\nfunction upsert(file, key, records) {\n  const store = readJson(OUT + '/' + file, {});\n  let inserted = 0, updated = 0;\n  for (const r of records) { if (store[r[key]]) updated++; else inserted++; store[r[key]] = { ...r, last_run_id: ctx.run_id }; }\n  const sorted = Object.fromEntries(Object.entries(store).sort(([a], [b]) => a.localeCompare(b)));\n  fs.writeFileSync(OUT + '/' + file, JSON.stringify(sorted, null, 2) + '\\n');\n  return { inserted, updated, total_in_store: Object.keys(store).length };\n}\nconst strip = r => r;\n\n// Simulated CRM tables (stand-ins for HubSpot contacts / ClickUp tasks).\nconst leadsUp = upsert('crm_leads.json', 'lead_key', ctx.clean_leads);\nconst ready = results.filter(r => r.route === 'ready');\nconst review = results.filter(r => r.route === 'needs_review');\n// a call lives in exactly one queue: remove it from the other file if its route changed\nfunction removeFrom(file, ids) { const s = readJson(OUT + '/' + file, {}); let n = 0; for (const id of ids) if (s[id]) { delete s[id]; n++; } fs.writeFileSync(OUT + '/' + file, JSON.stringify(s, null, 2) + '\\n'); return n; }\nremoveFrom('needs_review_queue.json', ready.map(r => r.call_id));\nremoveFrom('crm_ready_call_notes.json', review.map(r => r.call_id));\nconst readyUp = upsert('crm_ready_call_notes.json', 'call_id', ready);\nconst reviewUp = upsert('needs_review_queue.json', 'call_id', review);\n\n// Error log: AI failures after retries.\nconst errors = results.filter(r => r.ai_failed || r.schema_errors.length);\nconst errLog = readJson(OUT + '/error_log.json', []);\nfor (const e of errors) errLog.push({ run_id: ctx.run_id, call_id: e.call_id, errors: e.schema_errors, at: new Date().toISOString() });\nfs.writeFileSync(OUT + '/error_log.json', JSON.stringify(errLog, null, 2) + '\\n');\n\n// PII redaction log\nconst piiLog = readJson(OUT + '/pii_redaction_log.json', []);\npiiLog.push({ run_id: ctx.run_id, at: new Date().toISOString(), calls_checked: results.length, calls_with_redactions: ctx.pii_log.length, details: ctx.pii_log });\nfs.writeFileSync(OUT + '/pii_redaction_log.json', JSON.stringify(piiLog, null, 2) + '\\n');\n\nfs.writeFileSync(OUT + '/clean_leads_latest.json', JSON.stringify(ctx.clean_leads, null, 2) + '\\n');\nfs.writeFileSync(OUT + '/duplicate_merge_log.json', JSON.stringify(ctx.duplicate_log, null, 2) + '\\n');\nfs.writeFileSync(OUT + '/evaluation_latest.json', JSON.stringify(evaluation, null, 2) + '\\n');\nfs.writeFileSync(OUT + '/call_results_latest.json', JSON.stringify(results, null, 2) + '\\n');\n\nconst secs = Math.round((Date.now() - ctx.started_ms) / 100) / 10;\nconst report = {\n  run_id: ctx.run_id,\n  finished_at: new Date().toISOString(),\n  trigger: ctx.trigger,\n  leads_in: ctx.stats.leads_in,\n  unique_leads_after_dedupe: ctx.stats.unique_leads,\n  duplicates_merged: ctx.stats.duplicates_merged,\n  leads_flagged_missing_info: ctx.stats.leads_missing_info,\n  calls_in: results.length,\n  calls_with_pii_redacted: ctx.pii_log.length,\n  sent_to_review: review.length,\n  ready: ready.length,\n  errors: errors.length,\n  stored_after_run: { crm_leads: leadsUp.total_in_store, ready_call_notes: readyUp.total_in_store, needs_review_queue: reviewUp.total_in_store },\n  new_records_this_run: { crm_leads: leadsUp.inserted, ready_call_notes: readyUp.inserted, needs_review_queue: reviewUp.inserted },\n  updated_records_this_run: { crm_leads: leadsUp.updated, ready_call_notes: readyUp.updated, needs_review_queue: reviewUp.updated },\n  evaluation_accuracy_pct: evaluation.accuracy_pct,\n  evaluation_checks: evaluation.checks_passed + '/' + evaluation.checks_total,\n  ai_engine: 'local Ollama qwen2.5-1.5b via n8n Basic LLM Chain + Structured Output Parser',\n  seconds_taken: secs,\n};\nfs.writeFileSync(OUT + '/run_report_latest.json', JSON.stringify(report, null, 2) + '\\n');\nconst hist = readJson(OUT + '/run_history.json', []);\nhist.push(report);\nfs.writeFileSync(OUT + '/run_history.json', JSON.stringify(hist, null, 2) + '\\n');\nconst line = Object.entries(report).filter(([k, v]) => typeof v !== 'object').map(([k, v]) => k + ': ' + v).join('\\n');\nfs.writeFileSync(OUT + '/run_report_latest.txt', line + '\\n');\nreturn [{ json: report }];"
+      },
+      "name": "Save queues, error log and run report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        100
+      ],
+      "id": "n11"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "name": "Reply to webhook with run report",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1980,
+        100
+      ],
+      "id": "n12"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Error branch: runs only for calls whose AI step failed after 3 tries.\nconst red = $('PII guard: redact emails and phones').all();\nconst out = [];\nfor (const it of $input.all()) {\n  const p = it.pairedItem;\n  const idx = p === undefined ? null : (typeof p === 'object' ? p.item : p);\n  const call = idx !== null && red[idx] ? red[idx].json : {};\n  const e = it.json.error;\n  out.push({ json: { call_id: call.call_id || '', error: typeof e === 'string' ? e : (e && e.message) || JSON.stringify(e || it.json), failed_at: new Date().toISOString() } });\n}\nreturn out.length ? out : [{ json: {} }];"
+      },
+      "name": "Log AI failures (error branch)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1260,
+        320
+      ],
+      "id": "n13",
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Run demo (manual)": {
+      "main": [
+        [
+          {
+            "node": "Load sample leads and calls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: CRM or form posts leads": {
+      "main": [
+        [
+          {
+            "node": "Load sample leads and calls",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load sample leads and calls": {
+      "main": [
+        [
+          {
+            "node": "Clean and dedupe leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean and dedupe leads": {
+      "main": [
+        [
+          {
+            "node": "PII guard: redact emails and phones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PII guard: redact emails and phones": {
+      "main": [
+        [
+          {
+            "node": "AI: summarise call (Basic LLM Chain)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: summarise call (Basic LLM Chain)": {
+      "main": [
+        [
+          {
+            "node": "Validate JSON and route",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log AI failures (error branch)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local model: Ollama qwen2.5-1.5b": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI: summarise call (Basic LLM Chain)",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser (auto-fix)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser (auto-fix)": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI: summarise call (Basic LLM Chain)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate JSON and route": {
+      "main": [
+        [
+          {
+            "node": "Evaluation: score against labelled answers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluation: score against labelled answers": {
+      "main": [
+        [
+          {
+            "node": "Save queues, error log and run report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save queues, error log and run report": {
+      "main": [
+        [
+          {
+            "node": "Reply to webhook with run report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log AI failures (error branch)": {
+      "main": [
+        [
+          {
+            "node": "Validate JSON and route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": null,
+  "versionId": "e0a720c6-5e60-4a4c-8423-6a17026370ee",
+  "activeVersionId": "5dd8e6c8-5372-4ee5-9fde-8bd6aecb1177",
+  "versionCounter": 5,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

@@ -1,0 +1,135 @@
+[
+  {
+    "call_id": "C001",
+    "lead_key": "tadala.phiri@sample-lodge.example",
+    "lead_name": "Tadala Phiri (SAMPLE)",
+    "call_date": "2026-12-18",
+    "route": "needs_review",
+    "review_reasons": [
+      "invalid or failed AI output"
+    ],
+    "schema_errors": [
+      "AI step failed: The resource you are requesting could not be found"
+    ],
+    "ai_failed": true,
+    "summary": "",
+    "action_items": [],
+    "next_step": "",
+    "missing_info": [],
+    "confidence": null,
+    "transcript_sent_to_model": "Rep: Thanks for your time Tadala. You said enquiries from your website get lost? Tadala: Yes, they come into three different inboxes and nobody owns them. We lose maybe five or six bookings a month. Rep: We can pull all three into one list and flag anything unanswered after 24 hours. Tadala: That sounds right. Can you send a quote for the lodge, about 40 rooms? Rep: Sure. I'll email the quote by Tuesday and we can do a Google Meet on Thursday at 10 to go through it. Tadala: Thursday works. Send it to my work email, [EMAIL REDACTED].",
+    "pii_redactions": 1,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b"
+  },
+  {
+    "call_id": "C002",
+    "lead_key": "chikondi.banda@sample-safari.example",
+    "lead_name": "Chikondi Banda (SAMPLE)",
+    "call_date": "2026-12-18",
+    "route": "needs_review",
+    "review_reasons": [
+      "invalid or failed AI output"
+    ],
+    "schema_errors": [
+      "AI step failed: The resource you are requesting could not be found"
+    ],
+    "ai_failed": true,
+    "summary": "",
+    "action_items": [],
+    "next_step": "",
+    "missing_info": [],
+    "confidence": null,
+    "transcript_sent_to_model": "Rep: Chikondi, last time you mentioned the booking spreadsheet. Chikondi: It's a mess, two staff edit it and we get double bookings. Rep: We could move it to a proper CRM with duplicate checks. Chikondi: Maybe. I need to talk to my partner first, she handles the money. I can't give you a budget today. Rep: No problem. I'll call you back next week to see what she says. Chikondi: Fine, but not before Wednesday. Rep: Is [PHONE REDACTED] still your best number? Chikondi: Yes, call that one.",
+    "pii_redactions": 1,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b"
+  },
+  {
+    "call_id": "C003",
+    "lead_key": "grace.mwale@sample-travel.example",
+    "lead_name": "Grace Mwale (SAMPLE)",
+    "call_date": "2026-12-19",
+    "route": "needs_review",
+    "review_reasons": [
+      "invalid or failed AI output"
+    ],
+    "schema_errors": [
+      "AI step failed: The resource you are requesting could not be found"
+    ],
+    "ai_failed": true,
+    "summary": "",
+    "action_items": [],
+    "next_step": "",
+    "missing_info": [],
+    "confidence": null,
+    "transcript_sent_to_model": "Rep: Hi Grace, following up from the trade show. Grace: Yes. We want automatic replies to tour enquiries and a weekly report of where leads come from. Budget is around 800 US dollars for setup. Rep: Good, that's workable. I'll send a proposal with two options by Friday. Grace: Please also include training for my two staff. Rep: Will do, training included.",
+    "pii_redactions": 0,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b"
+  },
+  {
+    "call_id": "C004",
+    "lead_key": "yamikani.chirwa@sample-tours.example",
+    "lead_name": "Yamikani Chirwa (SAMPLE)",
+    "call_date": "2026-12-19",
+    "route": "needs_review",
+    "review_reasons": [
+      "invalid or failed AI output",
+      "prospect sounded undecided (we'll see, let me think, not sure, maybe later)"
+    ],
+    "schema_errors": [
+      "AI step failed: The resource you are requesting could not be found"
+    ],
+    "ai_failed": true,
+    "summary": "",
+    "action_items": [],
+    "next_step": "",
+    "missing_info": [],
+    "confidence": null,
+    "transcript_sent_to_model": "Rep: Yamikani, how did the trial go? Yamikani: Honestly the connection dropped twice and I couldn't hear half of it. Rep: Sorry about that. Yamikani: And the other thing, the one from before, I'm not sure. Maybe later. Rep: Do you want me to resend the details? Yamikani: We'll see. Let me think.",
+    "pii_redactions": 0,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b"
+  },
+  {
+    "call_id": "C005",
+    "lead_key": "esther.nyirenda@sample-events.example",
+    "lead_name": "Esther Nyirenda (SAMPLE)",
+    "call_date": "2026-12-20",
+    "route": "needs_review",
+    "review_reasons": [
+      "invalid or failed AI output"
+    ],
+    "schema_errors": [
+      "AI step failed: The resource you are requesting could not be found"
+    ],
+    "ai_failed": true,
+    "summary": "",
+    "action_items": [],
+    "next_step": "",
+    "missing_info": [],
+    "confidence": null,
+    "transcript_sent_to_model": "Rep: Esther, you asked about chasing unpaid invoices. Esther: Yes, we send reminders by hand and forget. Rep: We can set reminders to go out automatically at 7, 14 and 30 days. Esther: Good. Our accountant is on leave until January though, so nothing can be signed before then. Rep: Understood. I'll check in with you in the second week of January. Esther: Yes, email me then at [EMAIL REDACTED], don't call.",
+    "pii_redactions": 1,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b"
+  },
+  {
+    "call_id": "C006",
+    "lead_key": "limbani.mvula@sample-clinic.example",
+    "lead_name": "Limbani Mvula (SAMPLE)",
+    "call_date": "2026-12-21",
+    "route": "needs_review",
+    "review_reasons": [
+      "invalid or failed AI output"
+    ],
+    "schema_errors": [
+      "AI step failed: The resource you are requesting could not be found"
+    ],
+    "ai_failed": true,
+    "summary": "",
+    "action_items": [],
+    "next_step": "",
+    "missing_info": [],
+    "confidence": null,
+    "transcript_sent_to_model": "Rep: Limbani, thanks for joining. Limbani: We get patient appointment requests on a form and someone retypes them. Rep: We can send form entries straight into your calendar and text a confirmation. Limbani: How much? Rep: Setup would be about 600 dollars. Limbani: OK. Send the quote and a sample confirmation message. I'll review with the clinic manager on Monday. Rep: Sending today.",
+    "pii_redactions": 0,
+    "ai_engine": "n8n Basic LLM Chain + Structured Output Parser (auto-fix) + local Ollama qwen2.5-1.5b"
+  }
+]

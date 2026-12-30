@@ -1,0 +1,11 @@
+exec 10
+status success 2026-12-29T15:48:28.108Z 2026-12-29T15:49:13.739Z
+--- Run demo (manual): success 0ms items=[1]
+--- Load sample leads and calls: success 7ms items=[1]
+--- Clean and dedupe leads: success 9ms items=[1]
+--- PII guard: redact emails and phones: success 12ms items=[6]
+--- AI: summarise call (Basic LLM Chain): success 45505ms items=[6, 0]
+--- Validate JSON and route: success 22ms items=[1]
+--- Evaluation: score against labelled answers: success 11ms items=[1]
+--- Save queues, error log and run report: success 18ms items=[1]
+--- Reply to webhook with run report: success 1ms items=[1]

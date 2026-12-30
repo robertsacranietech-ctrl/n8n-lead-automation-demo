@@ -1,0 +1,358 @@
+{
+  "agnes.chirwa@sample-ngo.example": {
+    "lead_key": "agnes.chirwa@sample-ngo.example",
+    "lead_ids": [
+      "L021"
+    ],
+    "full_name": "Agnes Chirwa (SAMPLE)",
+    "email": "agnes.chirwa@sample-ngo.example",
+    "phone": "+265996556677",
+    "company": "Sample Community Org (fictional)",
+    "sources": [
+      "referral"
+    ],
+    "first_seen": "2026-12-14",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "blessings.k@sample-camp.example": {
+    "lead_key": "blessings.k@sample-camp.example",
+    "lead_ids": [
+      "L005",
+      "L019"
+    ],
+    "full_name": "Blessings Kumwenda (SAMPLE)",
+    "email": "blessings.k@sample-camp.example",
+    "phone": "+265888456789",
+    "company": "Sample Bush Camp (fictional)",
+    "sources": [
+      "LinkedIn",
+      "referral"
+    ],
+    "first_seen": "2026-12-03",
+    "merged_count": 2,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "chikondi.banda@sample-safari.example": {
+    "lead_key": "chikondi.banda@sample-safari.example",
+    "lead_ids": [
+      "L002",
+      "L007"
+    ],
+    "full_name": "Chikondi Banda (SAMPLE)",
+    "email": "chikondi.banda@sample-safari.example",
+    "phone": "+265999234567",
+    "company": "Sample Safari Co (fictional)",
+    "sources": [
+      "referral",
+      "phone call"
+    ],
+    "first_seen": "2026-12-02",
+    "merged_count": 2,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "dalitso.phiri@sample-logistics.example": {
+    "lead_key": "dalitso.phiri@sample-logistics.example",
+    "lead_ids": [
+      "L017"
+    ],
+    "full_name": "Dalitso Phiri (SAMPLE)",
+    "email": "dalitso.phiri@sample-logistics.example",
+    "phone": "+265992223344",
+    "company": "Sample Logistics (fictional)",
+    "sources": [
+      "LinkedIn"
+    ],
+    "first_seen": "2026-12-11",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "esther.nyirenda@sample-events.example": {
+    "lead_key": "esther.nyirenda@sample-events.example",
+    "lead_ids": [
+      "L009"
+    ],
+    "full_name": "Esther Nyirenda (SAMPLE)",
+    "email": "esther.nyirenda@sample-events.example",
+    "phone": "+265991678901",
+    "company": "Sample Events MW (fictional)",
+    "sources": [
+      "referral"
+    ],
+    "first_seen": "2026-12-07",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "fyness.gondwe@sample-cafe.example": {
+    "lead_key": "fyness.gondwe@sample-cafe.example",
+    "lead_ids": [
+      "L024"
+    ],
+    "full_name": "Fyness Gondwe (SAMPLE)",
+    "email": "fyness.gondwe@sample-cafe.example",
+    "phone": "+265882778899",
+    "company": "Sample Cafe (fictional)",
+    "sources": [
+      "trade show"
+    ],
+    "first_seen": "2026-12-16",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "grace.mwale@sample-travel.example": {
+    "lead_key": "grace.mwale@sample-travel.example",
+    "lead_ids": [
+      "L003",
+      "L011"
+    ],
+    "full_name": "Grace Mwale (SAMPLE)",
+    "email": "grace.mwale@sample-travel.example",
+    "phone": "+265888345678",
+    "company": "Sample Travel Desk (fictional)",
+    "sources": [
+      "trade show",
+      "email"
+    ],
+    "first_seen": "2026-12-02",
+    "merged_count": 2,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "joseph.mbewe@sample-hardware.example": {
+    "lead_key": "joseph.mbewe@sample-hardware.example",
+    "lead_ids": [
+      "L020"
+    ],
+    "full_name": "Joseph Mbewe (SAMPLE)",
+    "email": "joseph.mbewe@sample-hardware.example",
+    "phone": "+265883445566",
+    "company": "Sample Hardware (fictional)",
+    "sources": [
+      "website form"
+    ],
+    "first_seen": "2026-12-13",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "kondwani.tembo@sample-realty.example": {
+    "lead_key": "kondwani.tembo@sample-realty.example",
+    "lead_ids": [
+      "L010",
+      "L023"
+    ],
+    "full_name": "Kondwani Tembo (SAMPLE)",
+    "email": "kondwani.tembo@sample-realty.example",
+    "phone": "+265884789012",
+    "company": "Sample Realty (fictional)",
+    "sources": [
+      "website form",
+      "email"
+    ],
+    "first_seen": "2026-12-08",
+    "merged_count": 2,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "limbani.mvula@sample-clinic.example": {
+    "lead_key": "limbani.mvula@sample-clinic.example",
+    "lead_ids": [
+      "L012"
+    ],
+    "full_name": "Limbani Mvula (SAMPLE)",
+    "email": "limbani.mvula@sample-clinic.example",
+    "phone": "+265995890123",
+    "company": "Sample Clinic Group (fictional)",
+    "sources": [
+      "website form"
+    ],
+    "first_seen": "2026-12-09",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "mercy.kachale@sample-bakery.example": {
+    "lead_key": "mercy.kachale@sample-bakery.example",
+    "lead_ids": [
+      "L016"
+    ],
+    "full_name": "Mercy Kachale (SAMPLE)",
+    "email": "mercy.kachale@sample-bakery.example",
+    "phone": "",
+    "company": "Sample Bakery (fictional)",
+    "sources": [
+      "website form"
+    ],
+    "first_seen": "2026-12-11",
+    "merged_count": 1,
+    "missing_fields": [
+      "phone"
+    ],
+    "needs_info": true,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "mphatso.gondwe@sample-hotel.example": {
+    "lead_key": "mphatso.gondwe@sample-hotel.example",
+    "lead_ids": [
+      "L008"
+    ],
+    "full_name": "Mphatso Gondwe (SAMPLE)",
+    "email": "mphatso.gondwe@sample-hotel.example",
+    "phone": "+265991567890",
+    "company": "Sample City Hotel (fictional)",
+    "sources": [
+      "website form"
+    ],
+    "first_seen": "2026-12-06",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "patrick.banda@sample-farm.example": {
+    "lead_key": "patrick.banda@sample-farm.example",
+    "lead_ids": [
+      "L014"
+    ],
+    "full_name": "Patrick Banda (SAMPLE)",
+    "email": "patrick.banda@sample-farm.example",
+    "phone": "+265881012345",
+    "company": "Sample Farm Supplies (fictional)",
+    "sources": [
+      "referral"
+    ],
+    "first_seen": "2026-12-10",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "peter.nyasulu@sample-diving.example": {
+    "lead_key": "peter.nyasulu@sample-diving.example",
+    "lead_ids": [
+      "L022"
+    ],
+    "full_name": "Peter Nyasulu (SAMPLE)",
+    "email": "peter.nyasulu@sample-diving.example",
+    "phone": "+265994667788",
+    "company": "Sample Dive Centre (fictional)",
+    "sources": [
+      "website form"
+    ],
+    "first_seen": "2026-12-15",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "ruth.mk@sample-guesthouse.example": {
+    "lead_key": "ruth.mk@sample-guesthouse.example",
+    "lead_ids": [
+      "L018"
+    ],
+    "full_name": "Ruth Mkandawire (SAMPLE)",
+    "email": "ruth.mk@sample-guesthouse.example",
+    "phone": "+265998334455",
+    "company": "Sample Guesthouse (fictional)",
+    "sources": [
+      "website form"
+    ],
+    "first_seen": "2026-12-12",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "samuel.kachale@sample-motors.example": {
+    "lead_key": "samuel.kachale@sample-motors.example",
+    "lead_ids": [
+      "L025"
+    ],
+    "full_name": "Samuel Kachale (SAMPLE)",
+    "email": "samuel.kachale@sample-motors.example",
+    "phone": "+265990889900",
+    "company": "Sample Motors (fictional)",
+    "sources": [
+      "website form"
+    ],
+    "first_seen": "2026-12-17",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "tadala.phiri@sample-lodge.example": {
+    "lead_key": "tadala.phiri@sample-lodge.example",
+    "lead_ids": [
+      "L001",
+      "L006"
+    ],
+    "full_name": "Tadala Phiri (SAMPLE)",
+    "email": "tadala.phiri@sample-lodge.example",
+    "phone": "+265999123456",
+    "company": "Sample Lakeside Lodge (fictional)",
+    "sources": [
+      "website form",
+      "email"
+    ],
+    "first_seen": "2026-12-01",
+    "merged_count": 2,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "thoko.zimba@sample-school.example": {
+    "lead_key": "thoko.zimba@sample-school.example",
+    "lead_ids": [
+      "L013"
+    ],
+    "full_name": "Thoko Zimba (SAMPLE)",
+    "email": "thoko.zimba@sample-school.example",
+    "phone": "+265993901234",
+    "company": "Sample School Trust (fictional)",
+    "sources": [
+      "trade show"
+    ],
+    "first_seen": "2026-12-09",
+    "merged_count": 1,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  },
+  "yamikani.chirwa@sample-tours.example": {
+    "lead_key": "yamikani.chirwa@sample-tours.example",
+    "lead_ids": [
+      "L004",
+      "L015"
+    ],
+    "full_name": "Yamikani Chirwa (SAMPLE)",
+    "email": "yamikani.chirwa@sample-tours.example",
+    "phone": "+265997111222",
+    "company": "Sample Tours Ltd (fictional)",
+    "sources": [
+      "website form",
+      "phone call"
+    ],
+    "first_seen": "2026-12-03",
+    "merged_count": 2,
+    "missing_fields": [],
+    "needs_info": false,
+    "last_run_id": "run-2026-12-29T15-51-33-459Z"
+  }
+}

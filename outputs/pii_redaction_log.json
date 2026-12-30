@@ -1,0 +1,94 @@
+[
+  {
+    "run_id": "run-2026-12-29T15-47-41-968Z",
+    "at": "2026-12-29T15:48:25.406Z",
+    "calls_checked": 6,
+    "calls_with_redactions": 3,
+    "details": [
+      {
+        "call_id": "C001",
+        "emails_redacted": 1,
+        "phones_redacted": 0
+      },
+      {
+        "call_id": "C002",
+        "emails_redacted": 0,
+        "phones_redacted": 1
+      },
+      {
+        "call_id": "C005",
+        "emails_redacted": 1,
+        "phones_redacted": 0
+      }
+    ]
+  },
+  {
+    "run_id": "run-2026-12-29T15-48-28-158Z",
+    "at": "2026-12-29T15:49:13.735Z",
+    "calls_checked": 6,
+    "calls_with_redactions": 3,
+    "details": [
+      {
+        "call_id": "C001",
+        "emails_redacted": 1,
+        "phones_redacted": 0
+      },
+      {
+        "call_id": "C002",
+        "emails_redacted": 0,
+        "phones_redacted": 1
+      },
+      {
+        "call_id": "C005",
+        "emails_redacted": 1,
+        "phones_redacted": 0
+      }
+    ]
+  },
+  {
+    "run_id": "run-2026-12-29T15-49-14-155Z",
+    "at": "2026-12-29T15:49:50.245Z",
+    "calls_checked": 6,
+    "calls_with_redactions": 3,
+    "details": [
+      {
+        "call_id": "C001",
+        "emails_redacted": 1,
+        "phones_redacted": 0
+      },
+      {
+        "call_id": "C002",
+        "emails_redacted": 0,
+        "phones_redacted": 1
+      },
+      {
+        "call_id": "C005",
+        "emails_redacted": 1,
+        "phones_redacted": 0
+      }
+    ]
+  },
+  {
+    "run_id": "run-2026-12-29T15-51-33-459Z",
+    "at": "2026-12-29T15:52:10.274Z",
+    "calls_checked": 6,
+    "calls_with_redactions": 3,
+    "details": [
+      {
+        "call_id": "C001",
+        "emails_redacted": 1,
+        "phones_redacted": 0
+      },
+      {
+        "call_id": "C002",
+        "emails_redacted": 0,
+        "phones_redacted": 1
+      },
+      {
+        "call_id": "C005",
+        "emails_redacted": 1,
+        "phones_redacted": 0
+      }
+    ]
+  }
+]

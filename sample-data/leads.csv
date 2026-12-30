@@ -1,0 +1,26 @@
+lead_id,full_name,email,phone,company,source,created_at
+L001,Tadala Phiri (SAMPLE),tadala.phiri@sample-lodge.example,+265 999 123 456,Sample Lakeside Lodge (fictional),website form,2026-12-01
+L002,Chikondi Banda (SAMPLE),chikondi.banda@sample-safari.example,0999 234 567,Sample Safari Co (fictional),referral,2026-12-02
+L003,Grace Mwale (SAMPLE),,0888 345 678,Sample Travel Desk (fictional),trade show,2026-12-02
+L004,Yamikani Chirwa (SAMPLE),yamikani.chirwa@sample-tours.example,,Sample Tours Ltd (fictional),website form,2026-12-03
+L005,Blessings Kumwenda (SAMPLE),blessings.k@sample-camp.example,+265 888 456 789,Sample Bush Camp (fictional),LinkedIn,2026-12-03
+L006,Tadala Phiri (SAMPLE), Tadala.Phiri@Sample-Lodge.example ,0999123456,Sample Lakeside Lodge (fictional),email,2026-12-05
+L007,C. Banda (SAMPLE),,265999234567,Sample Safari Co (fictional),phone call,2026-12-06
+L008,Mphatso Gondwe (SAMPLE),mphatso.gondwe@sample-hotel.example,+265 (0) 991 567 890,Sample City Hotel (fictional),website form,2026-12-06
+L009,Esther Nyirenda (SAMPLE),esther.nyirenda@sample-events.example,0991 678 901,Sample Events MW (fictional),referral,2026-12-07
+L010,Kondwani Tembo (SAMPLE),kondwani.tembo@sample-realty.example,0884 789 012,Sample Realty (fictional),website form,2026-12-08
+L011,Grace Mwale (SAMPLE),grace.mwale@sample-travel.example,0888-345-678,Sample Travel Desk (fictional),email,2026-12-08
+L012,Limbani Mvula (SAMPLE),limbani.mvula@sample-clinic.example,+265 995 890 123,Sample Clinic Group (fictional),website form,2026-12-09
+L013,Thoko Zimba (SAMPLE),thoko.zimba@sample-school.example,0993 901 234,Sample School Trust (fictional),trade show,2026-12-09
+L014,Patrick Banda (SAMPLE),patrick.banda@sample-farm.example,0881 012 345,Sample Farm Supplies (fictional),referral,2026-12-10
+L015,Yamikani Chirwa (SAMPLE),YAMIKANI.CHIRWA@sample-tours.example ,0997 111 222,Sample Tours Ltd (fictional),phone call,2026-12-10
+L016,Mercy Kachale (SAMPLE),mercy.kachale@sample-bakery.example,,Sample Bakery (fictional),website form,2026-12-11
+L017,Dalitso Phiri (SAMPLE),dalitso.phiri@sample-logistics.example,+265 992 223 344,Sample Logistics (fictional),LinkedIn,2026-12-11
+L018,Ruth Mkandawire (SAMPLE),ruth.mk@sample-guesthouse.example,0998 334 455,Sample Guesthouse (fictional),website form,2026-12-12
+L019,Blessings Kumwenda (SAMPLE),blessings.k@sample-camp.example ,0888 456 789,Sample Bush Camp (fictional),referral,2026-12-12
+L020,Joseph Mbewe (SAMPLE),joseph.mbewe@sample-hardware.example,0883 445 566,Sample Hardware (fictional),website form,2026-12-13
+L021,Agnes Chirwa (SAMPLE),agnes.chirwa@sample-ngo.example,+265 996 556 677,Sample Community Org (fictional),referral,2026-12-14
+L022,Peter Nyasulu (SAMPLE),peter.nyasulu@sample-diving.example,0994 667 788,Sample Dive Centre (fictional),website form,2026-12-15
+L023,Kondwani Tembo (SAMPLE),kondwani.tembo@sample-realty.example,+265884789012,Sample Realty (fictional),email,2026-12-15
+L024,Fyness Gondwe (SAMPLE),fyness.gondwe@sample-cafe.example,0882 778 899,Sample Cafe (fictional),trade show,2026-12-16
+L025,Samuel Kachale (SAMPLE),samuel.kachale@sample-motors.example,0990 889 900,Sample Motors (fictional),website form,2026-12-17

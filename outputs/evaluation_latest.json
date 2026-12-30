@@ -1,0 +1,139 @@
+{
+  "labelled_calls": 6,
+  "checks_passed": 26,
+  "checks_total": 30,
+  "accuracy_pct": 86.7,
+  "rows": [
+    {
+      "call_id": "C001",
+      "expected_next_step": "Email the quote by Tuesday, then Google Meet on Thursday at 10 to go through it",
+      "ai_next_step": "Send the quote to Tadala's work email",
+      "ai_missing_info": [
+        "budget",
+        "decision_maker",
+        "timeline",
+        "contact_details"
+      ],
+      "ai_confidence": 0.9,
+      "checks": {
+        "valid_json": true,
+        "summary_present": true,
+        "clear_next_step_correct": true,
+        "next_step_on_topic": true,
+        "budget_detected_correctly": true
+      },
+      "score": "5/5",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "call_id": "C002",
+      "expected_next_step": "Call Chikondi back next week, not before Wednesday, after she talks to her partner",
+      "ai_next_step": "Call [PHONE REDACTED] to discuss the booking spreadsheet and set a budget.",
+      "ai_missing_info": [
+        "budget",
+        "decision_maker",
+        "timeline",
+        "contact_details"
+      ],
+      "ai_confidence": 0.9,
+      "checks": {
+        "valid_json": true,
+        "summary_present": true,
+        "clear_next_step_correct": true,
+        "next_step_on_topic": true,
+        "budget_detected_correctly": true
+      },
+      "score": "5/5",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "call_id": "C003",
+      "expected_next_step": "Send a proposal with two options, including staff training, by Friday",
+      "ai_next_step": "Send the proposal and training details",
+      "ai_missing_info": [
+        "Budget",
+        "Decision maker",
+        "Timeline",
+        "Contact details"
+      ],
+      "ai_confidence": 0.9,
+      "checks": {
+        "valid_json": true,
+        "summary_present": true,
+        "clear_next_step_correct": true,
+        "next_step_on_topic": true,
+        "budget_detected_correctly": false
+      },
+      "score": "4/5",
+      "passed": 4,
+      "total": 5
+    },
+    {
+      "call_id": "C004",
+      "expected_next_step": "",
+      "ai_next_step": "Resend the details",
+      "ai_missing_info": [
+        "budget",
+        "decision_maker",
+        "timeline"
+      ],
+      "ai_confidence": 0.9,
+      "checks": {
+        "valid_json": true,
+        "summary_present": true,
+        "clear_next_step_correct": false,
+        "next_step_on_topic": false,
+        "budget_detected_correctly": true
+      },
+      "score": "3/5",
+      "passed": 3,
+      "total": 5
+    },
+    {
+      "call_id": "C005",
+      "expected_next_step": "Email Esther in the second week of January, do not call",
+      "ai_next_step": "Check in with the prospect in the second week of January via email at [EMAIL REDACTED].",
+      "ai_missing_info": [
+        "budget",
+        "decision_maker",
+        "timeline",
+        "contact_details"
+      ],
+      "ai_confidence": 0.9,
+      "checks": {
+        "valid_json": true,
+        "summary_present": true,
+        "clear_next_step_correct": true,
+        "next_step_on_topic": true,
+        "budget_detected_correctly": true
+      },
+      "score": "5/5",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "call_id": "C006",
+      "expected_next_step": "Send the quote and a sample confirmation message today",
+      "ai_next_step": "Send the quote and confirmation message today",
+      "ai_missing_info": [
+        "budget",
+        "decision_maker",
+        "timeline",
+        "contact_details"
+      ],
+      "ai_confidence": 0.9,
+      "checks": {
+        "valid_json": true,
+        "summary_present": true,
+        "clear_next_step_correct": true,
+        "next_step_on_topic": true,
+        "budget_detected_correctly": false
+      },
+      "score": "4/5",
+      "passed": 4,
+      "total": 5
+    }
+  ]
+}
