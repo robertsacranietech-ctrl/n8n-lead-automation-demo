@@ -1,0 +1,166 @@
+{
+  "verified_at": "2026-12-30T15:07:08+00:00",
+  "target": "Zoho CRM, REST API v8, OAuth2 Self Client refresh token grant",
+  "source": "Demo pipeline output: outputs/crm_ready_call_notes.json (5 ready) + outputs/needs_review_queue.json (1 needs review), joined to outputs/clean_leads_latest.json",
+  "runs": "First live run created the records. This read-back is from a second run, which found each lead by email and updated the same lead, note and task instead of adding duplicates.",
+  "demo_records_read_back": {
+    "leads": 6,
+    "notes": 6,
+    "notes_linked_to_demo_leads": 6,
+    "tasks": 6,
+    "tasks_linked_to_demo_leads": 6
+  },
+  "all_records_in_org_including_zoho_sample_data": {
+    "leads": 16,
+    "notes": 11,
+    "tasks": 18
+  },
+  "notes_with_email_or_phone_left_in": 0,
+  "last_http_status_per_endpoint": {
+    "POST /oauth/v2/token": 200,
+    "GET /crm/v8/Leads/search": 200,
+    "PUT /crm/v8/Leads/{id}": 200,
+    "GET /crm/v8/Leads/{id}/Notes": 200,
+    "PUT /crm/v8/Notes/{id}": 200,
+    "GET /crm/v8/Leads/{id}/Tasks": 200,
+    "PUT /crm/v8/Tasks/{id}": 200,
+    "GET /crm/v8/Leads": 200,
+    "GET /crm/v8/Notes": 200,
+    "GET /crm/v8/Tasks": 200
+  },
+  "per_call": [
+    {
+      "call_id": "C001",
+      "governance_route": "ready",
+      "routing_score": 90,
+      "lead_id": "7764909000000715001",
+      "lead_status_in_zoho": "Pre-Qualified",
+      "note_id": "7764909000000716001",
+      "note_found_on_read_back": true,
+      "task_id": "7764909000000716003",
+      "task_priority_in_zoho": "Normal",
+      "task_linked_to_lead": true,
+      "write_http_status": {
+        "lead": 200,
+        "note": 200,
+        "task": 200
+      },
+      "write_action_on_this_rerun": {
+        "lead": "updated",
+        "note": "updated",
+        "task": "updated"
+      }
+    },
+    {
+      "call_id": "C002",
+      "governance_route": "ready",
+      "routing_score": 90,
+      "lead_id": "7764909000000717001",
+      "lead_status_in_zoho": "Pre-Qualified",
+      "note_id": "7764909000000718001",
+      "note_found_on_read_back": true,
+      "task_id": "7764909000000719001",
+      "task_priority_in_zoho": "Normal",
+      "task_linked_to_lead": true,
+      "write_http_status": {
+        "lead": 200,
+        "note": 200,
+        "task": 200
+      },
+      "write_action_on_this_rerun": {
+        "lead": "updated",
+        "note": "updated",
+        "task": "updated"
+      }
+    },
+    {
+      "call_id": "C003",
+      "governance_route": "ready",
+      "routing_score": 90,
+      "lead_id": "7764909000000720001",
+      "lead_status_in_zoho": "Pre-Qualified",
+      "note_id": "7764909000000721001",
+      "note_found_on_read_back": true,
+      "task_id": "7764909000000723001",
+      "task_priority_in_zoho": "Normal",
+      "task_linked_to_lead": true,
+      "write_http_status": {
+        "lead": 200,
+        "note": 200,
+        "task": 200
+      },
+      "write_action_on_this_rerun": {
+        "lead": "updated",
+        "note": "updated",
+        "task": "updated"
+      }
+    },
+    {
+      "call_id": "C004",
+      "governance_route": "needs_review",
+      "routing_score": 50,
+      "lead_id": "7764909000000714005",
+      "lead_status_in_zoho": "Not Contacted",
+      "note_id": "7764909000000714007",
+      "note_found_on_read_back": true,
+      "task_id": "7764909000000717003",
+      "task_priority_in_zoho": "High",
+      "task_linked_to_lead": true,
+      "write_http_status": {
+        "lead": 200,
+        "note": 200,
+        "task": 200
+      },
+      "write_action_on_this_rerun": {
+        "lead": "updated",
+        "note": "updated",
+        "task": "updated"
+      }
+    },
+    {
+      "call_id": "C005",
+      "governance_route": "ready",
+      "routing_score": 90,
+      "lead_id": "7764909000000724001",
+      "lead_status_in_zoho": "Pre-Qualified",
+      "note_id": "7764909000000718003",
+      "note_found_on_read_back": true,
+      "task_id": "7764909000000726001",
+      "task_priority_in_zoho": "Normal",
+      "task_linked_to_lead": true,
+      "write_http_status": {
+        "lead": 200,
+        "note": 200,
+        "task": 200
+      },
+      "write_action_on_this_rerun": {
+        "lead": "updated",
+        "note": "updated",
+        "task": "updated"
+      }
+    },
+    {
+      "call_id": "C006",
+      "governance_route": "ready",
+      "routing_score": 90,
+      "lead_id": "7764909000000727001",
+      "lead_status_in_zoho": "Pre-Qualified",
+      "note_id": "7764909000000722001",
+      "note_found_on_read_back": true,
+      "task_id": "7764909000000717005",
+      "task_priority_in_zoho": "Normal",
+      "task_linked_to_lead": true,
+      "write_http_status": {
+        "lead": 200,
+        "note": 200,
+        "task": 200
+      },
+      "write_action_on_this_rerun": {
+        "lead": "updated",
+        "note": "updated",
+        "task": "updated"
+      }
+    }
+  ],
+  "contains_secrets": false
+}

@@ -6,3 +6,4 @@ ollama/
 .env
 .env.*
 .DS_Store
+!.env.zoho.example

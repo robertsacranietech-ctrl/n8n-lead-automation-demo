@@ -41,6 +41,36 @@ A second workflow exposes the same summarising chain as an MCP tool, so another 
 
 ![MCP server workflow exposing the summarise tool](screenshots/mcp_server_workflow.png)
 
+## Zoho CRM sync: live Leads, Notes and Tasks
+
+A second step takes the pipeline output and writes it into Zoho CRM through the Zoho CRM v8 REST API. It reads the 5 CRM-ready call notes and the 1 call in the review queue, joins each call to its cleaned lead, and for each of the 6 calls it:
+
+1. Refreshes the OAuth2 access token from a Zoho Self Client refresh token (`POST /oauth/v2/token`, `grant_type=refresh_token`).
+2. Upserts the Lead by email, so a rerun updates the same lead instead of adding a copy.
+3. Adds a Note on that lead with the call summary, action items, next step and a routing score. Emails and phone numbers are redacted again before anything is sent.
+4. Creates a Task linked to the lead.
+
+The governance gate decides the routing:
+
+| Pipeline route | Lead status in Zoho | Task |
+|---|---|---|
+| Ready (5 calls) | Pre-Qualified | Normal priority, "Follow up" |
+| Needs review (C004, prospect undecided) | Not Contacted | High priority, "Human review", due a day earlier |
+
+The routing score is the model's confidence as a percentage, minus 40 when the gate flags the call. It is a plain rule for sorting the queue, not a Zoho score.
+
+Live result, read back from Zoho CRM with `GET /crm/v8/Leads`, `GET /crm/v8/Notes` and `GET /crm/v8/Tasks`: 6 leads, 6 notes and 6 tasks from the demo, each note and task linked to its lead, and 0 notes with an email or phone number left in. A second run updated the same 18 records and added none. The scrubbed read-back is in [`samples/zoho_crm_verification.json`](samples/zoho_crm_verification.json).
+
+To run it yourself:
+
+```bash
+cp .env.zoho.example .env.zoho   # fill in your Self Client values
+python3 zoho_crm_sync.py --dry-run
+python3 zoho_crm_sync.py --verify-out samples/zoho_crm_verification.json
+```
+
+The script uses only the Python standard library. [`workflows/zoho-crm-lead-sync.json`](workflows/zoho-crm-lead-sync.json) is the same sync as an n8n workflow with HTTP Request nodes: token refresh, lead upsert, the governance gate as an IF node, then the note and the task. It reads the credentials from the `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET` and `ZOHO_REFRESH_TOKEN` environment variables of the n8n process, and needs `DEMO_BASE` and `NODE_FUNCTION_ALLOW_BUILTIN=fs` like the main workflow. The live run above was done with the Python script. Unlike the script, the workflow creates a new note and task on every run.
+
 ## Import it into your own n8n
 
 1. Clone this repo:
@@ -68,13 +98,15 @@ On n8n Cloud the import works the same way, but Cloud can't reach an Ollama serv
 - It often lists "budget" as missing even when the call mentioned a budget, so missing_info is recorded but doesn't route a call on its own.
 - It sometimes invents a next step when none was agreed. The evaluation caught that on C004.
 - Six labelled calls and keyword checks make a smoke test, not a benchmark.
-- The "CRM update" is a JSON file standing in for HubSpot or ClickUp.
+- The main workflow still saves its "CRM update" as JSON files. The Zoho CRM sync below reads those files and writes them into a real Zoho CRM.
 
 ## Files
 
 - `workflow.json`, `workflow-mcp-server.json`, `workflow-mcp-summarise-call.json`: the n8n workflow exports
 - `sample-data/`: leads.csv (25 rows), calls.csv and calls.json (6 transcripts), eval_labels.json (hand-written expected answers)
 - `outputs/`: real run results, run reports, the review queue, duplicate and redaction logs, MCP tool calls, and the forced-failure test
+- `zoho_crm_sync.py`, `.env.zoho.example`, `workflows/zoho-crm-lead-sync.json`: the Zoho CRM sync
+- `samples/zoho_crm_verification.json`: scrubbed read-back of the live Zoho CRM records
 - `screenshots/`: the editor canvas, executed runs, and the MCP workflows
 - `diagram.md`, `walkthrough.md`
 

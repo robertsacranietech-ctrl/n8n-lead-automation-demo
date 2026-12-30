@@ -8,7 +8,7 @@ I built this as a small working demo of the ops automation agencies keep asking 
 2. **Clean and dedupe.** Emails are lowercased and trimmed, phones are put in one format, and records that share an email or phone are merged into one. Missing email or phone gets flagged. In the sample, 25 leads became 19, so 6 duplicates were merged, and 1 lead is missing a phone number.
 3. **PII guard.** Emails and phone numbers in the transcripts are swapped for [EMAIL REDACTED] or [PHONE REDACTED] before the model sees them. 3 of the 6 calls had contact details removed, and each redaction is logged.
 4. **AI summary.** n8n's Basic LLM Chain sends each transcript to a small model running locally (Ollama, qwen2.5-1.5b). A Structured Output Parser checks the answer against a fixed schema: summary, action items, next step, missing info, confidence 0 to 1. If the JSON is bad, auto-fix asks the model to repair it.
-5. **Human review.** A call goes to the "needs review" queue if the JSON is invalid, confidence is under 0.7, there's no clear next step, the prospect sounded undecided, or the lead record is missing contact details. Everything else goes to "ready", a file standing in for a HubSpot or ClickUp update.
+5. **Human review.** A call goes to the "needs review" queue if the JSON is invalid, confidence is under 0.7, there's no clear next step, the prospect sounded undecided, or the lead record is missing contact details. Everything else goes to "ready", a file standing in for a CRM update. The Zoho CRM sync then writes these calls into Zoho CRM.
 6. **Reliability.** The AI step retries up to 3 times. If it still fails, an error branch logs it and the call goes to review. Saves are keyed by lead or call id, so a second run updates records instead of adding copies.
 7. **Evaluation.** The AI output is scored against 6 hand-written expected answers, so the report shows accuracy as well as counts.
 8. **Run report.** Records in, duplicates merged, sent to review, ready, errors, accuracy and time taken.
@@ -37,7 +37,7 @@ I also broke the AI step on purpose by pointing it at a model name that doesn't 
 - It often lists "budget" as missing even when the call mentioned a budget. That's why missing_info is recorded but not used on its own to route calls.
 - It sometimes invents a next step ("Resend the details") when none was agreed. The evaluation caught that on C004.
 - The scoring uses 6 labelled calls and keyword checks. It's a smoke test, not a benchmark.
-- The "CRM update" is a JSON file standing in for HubSpot or ClickUp. Connecting the real apps is the next step once there's access.
+- The main workflow saves its "CRM update" as JSON files. The separate Zoho CRM sync reads those files and writes real Leads, Notes and Tasks into Zoho CRM.
 
 ## How to run it
 

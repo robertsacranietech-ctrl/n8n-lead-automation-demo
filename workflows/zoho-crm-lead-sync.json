@@ -1,0 +1,404 @@
+{
+  "name": "Zoho CRM lead sync (Leads, Notes, Tasks)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7e74777d-24e3-43b0-8a51-542b6b6bd5cc",
+      "name": "Run Zoho sync (manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Read the demo pipeline output and build one Zoho payload per prospect call.\n// Same logic as zoho_crm_sync.py.\nconst fs = require('fs');\nconst path = require('path');\nconst base = process.env.DEMO_BASE || '.';\nconst out = path.join(base, 'outputs');\nconst read = (f) => JSON.parse(fs.readFileSync(path.join(out, f), 'utf8'));\nconst ready = Object.values(read('crm_ready_call_notes.json'));\nconst review = Object.values(read('needs_review_queue.json'));\nconst leads = {};\nfor (const l of read('clean_leads_latest.json')) leads[l.lead_key] = l;\n\nconst TAG = '[n8n-demo]';\nconst EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/g;\nconst PHONE_RE = /(?<![\\w\\[])\\+?\\d[\\d\\s().-]{7,}\\d(?![\\w\\]])/g;\nconst redact = (t) => typeof t !== 'string' ? t : t.replace(EMAIL_RE, '[EMAIL REDACTED]').replace(PHONE_RE, (v) =>\n  (/^\\d{4}-\\d{2}-\\d{2}$/.test(v) || (v.match(/\\d/g) || []).length < 9) ? v : '[PHONE REDACTED]');\nconst addDays = (d, n) => { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };\n\nconst calls = ready.concat(review).sort((a, b) => a.call_id.localeCompare(b.call_id));\nreturn calls.map((c) => {\n  const lead = leads[c.lead_key] || {};\n  const flagged = c.route !== 'ready' || (c.review_reasons || []).length > 0 || !!c.ai_failed;\n  const conf = Number(c.confidence || 0);\n  const score = Math.round(conf * 100) - (flagged ? 40 : 0);\n  const name = String(lead.full_name || c.lead_name || 'Unknown').trim();\n  const i = name.indexOf(' ');\n  const first = i > 0 ? name.slice(0, i) : '';\n  const last = i > 0 ? name.slice(i + 1) : name;\n  const noteLines = [\n    `Call ${c.call_id} on ${c.call_date}`,\n    'Summary: ' + (c.summary || ''),\n    'Action items: ' + ((c.action_items || []).join('; ') || 'none'),\n    'Next step: ' + (c.next_step || 'none'),\n    `Routing score: ${score}/100 (model confidence ${conf.toFixed(2)}${flagged ? ', minus 40 because the governance gate flagged it' : ''})`,\n    'Governance route: ' + (flagged ? 'needs human review' : 'ready for CRM follow-up'),\n  ];\n  if ((c.review_reasons || []).length) noteLines.push('Review reasons: ' + c.review_reasons.join('; '));\n  noteLines.push('PII redactions in transcript before the model saw it: ' + (c.pii_redactions || 0));\n  noteLines.push('Written by the n8n lead automation demo. Synthetic data.');\n  return { json: {\n    call_id: c.call_id,\n    flagged,\n    governance_route: flagged ? 'needs_review' : 'ready',\n    routing_score: score,\n    lead: {\n      First_Name: first,\n      Last_Name: last,\n      Company: lead.company || 'Unknown (fictional)',\n      Email: lead.email || c.lead_key,\n      Phone: lead.phone || '',\n      Lead_Source: (lead.sources || []).join(', ') || 'n8n demo',\n      Lead_Status: flagged ? 'Not Contacted' : 'Pre-Qualified',\n      Description: `${TAG} Synthetic demo lead ${(lead.lead_ids || []).join('+')} from call ${c.call_id}. Governance route: ${flagged ? 'needs human review' : 'ready for follow-up'}.`,\n    },\n    note: {\n      Note_Title: `${TAG} Call ${c.call_id} summary (${flagged ? 'needs human review' : 'ready'})`,\n      Note_Content: redact(noteLines.join('\\n')),\n    },\n    task: {\n      Subject: `${TAG} ${flagged ? 'Human review' : 'Follow up'}: call ${c.call_id}`,\n      Priority: flagged ? 'High' : 'Normal',\n      Status: 'Not Started',\n      Due_Date: addDays(c.call_date, flagged ? 2 : 3),\n      Description: redact(`Next step from call: ${c.next_step || 'none recorded'}. ` + (flagged\n        ? 'A person must review this call before any outreach.'\n        : 'Qualified by the governance gate; carry out the agreed next step.')),\n    },\n  } };\n});\n"
+      },
+      "id": "b229c048-d5ea-4355-be19-8a01a93fda89",
+      "name": "Build Zoho payloads from pipeline output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://accounts.zoho.com/oauth/v2/token",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "refresh_token"
+            },
+            {
+              "name": "refresh_token",
+              "value": "={{ $env.ZOHO_REFRESH_TOKEN }}"
+            },
+            {
+              "name": "client_id",
+              "value": "={{ $env.ZOHO_CLIENT_ID }}"
+            },
+            {
+              "name": "client_secret",
+              "value": "={{ $env.ZOHO_CLIENT_SECRET }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "70860272-b333-4898-be5f-ec234b9cf4d3",
+      "name": "Refresh Zoho access token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Build Zoho payloads from pipeline output').all();"
+      },
+      "id": "c4ae3058-23cc-494b-bdb9-498c000bb891",
+      "name": "One item per call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Refresh Zoho access token').first().json.api_domain || 'https://www.zohoapis.com' }}/crm/v8/Leads/upsert",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ data: [$json.lead], duplicate_check_fields: ['Email'], trigger: [] }) }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Zoho-oauthtoken {{ $('Refresh Zoho access token').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "0ff60ff5-f0fb-4ca4-b439-8df90e84a277",
+      "name": "Upsert lead by email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pair each upsert response with its call and keep the Zoho lead id.\nconst calls = $('Build Zoho payloads from pipeline output').all();\nreturn $input.all().map((item, idx) => {\n  const c = calls[idx].json;\n  const d = (item.json.data || [])[0] || {};\n  const lead_id = d.details && d.details.id;\n  if (!lead_id) throw new Error('No Zoho lead id for call ' + c.call_id + ': ' + JSON.stringify(d).slice(0, 200));\n  return { json: { ...c, lead_id, lead_action: d.action || null } };\n});\n"
+      },
+      "id": "23442537-f8bd-42b4-9574-4fd644d9f533",
+      "name": "Collect Zoho lead id",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7343df5d-13ba-4905-9c36-355da1023f8f",
+              "leftValue": "={{ $json.flagged }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4146991d-2835-43b8-b554-b493202edcc9",
+      "name": "Governance gate: needs human review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "da5a5d75-377e-4633-b759-8ad90f86199f",
+      "name": "Route: human review (Not Contacted, high priority task)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4c129350-7e3e-46fc-9780-a7dc8b5c883e",
+      "name": "Route: ready for follow-up (Pre-Qualified, normal task)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 2
+      },
+      "id": "cf669162-7768-4873-baa8-be101e56cc29",
+      "name": "Merge routes",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{  $('Refresh Zoho access token').first().json.api_domain || 'https://www.zohoapis.com' }}/crm/v8/Leads/{{ $json.lead_id }}/Notes",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ data: [$json.note] }) }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Zoho-oauthtoken {{ $('Refresh Zoho access token').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "28a1bb9f-eb05-4ce8-bf50-d6dff6f87a3b",
+      "name": "Write note on the lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Refresh Zoho access token').first().json.api_domain || 'https://www.zohoapis.com' }}/crm/v8/Tasks",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ data: [Object.assign({}, $('Merge routes').item.json.task, { What_Id: { id: $('Merge routes').item.json.lead_id }, $se_module: 'Leads' })], trigger: [] }) }}",
+        "options": {},
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Zoho-oauthtoken {{ $('Refresh Zoho access token').first().json.access_token }}"
+            }
+          ]
+        }
+      },
+      "id": "f9858bd3-5edd-4967-878f-c61489f730bf",
+      "name": "Create follow-up or review task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Summarise what Zoho returned. No tokens are included.\nconst leads = $('Collect Zoho lead id').all().map((i) => i.json);\nconst notes = $('Write note on the lead').all().map((i) => ((i.json.data || [])[0] || {}).details || {});\nconst tasks = $('Create follow-up or review task').all().map((i) => ((i.json.data || [])[0] || {}).details || {});\nreturn [{ json: {\n  calls: leads.length,\n  needs_human_review: leads.filter((l) => l.flagged).length,\n  records: leads.map((l, i) => ({ call_id: l.call_id, governance_route: l.governance_route, lead_id: l.lead_id, note_id: notes[i] && notes[i].id, task_id: tasks[i] && tasks[i].id })),\n} }];\n"
+      },
+      "id": "4b8604b4-3318-4896-8ed7-24a5ab075c04",
+      "name": "Sync summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Run Zoho sync (manual)": {
+      "main": [
+        [
+          {
+            "node": "Build Zoho payloads from pipeline output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Zoho payloads from pipeline output": {
+      "main": [
+        [
+          {
+            "node": "Refresh Zoho access token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh Zoho access token": {
+      "main": [
+        [
+          {
+            "node": "One item per call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per call": {
+      "main": [
+        [
+          {
+            "node": "Upsert lead by email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert lead by email": {
+      "main": [
+        [
+          {
+            "node": "Collect Zoho lead id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Zoho lead id": {
+      "main": [
+        [
+          {
+            "node": "Governance gate: needs human review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Governance gate: needs human review?": {
+      "main": [
+        [
+          {
+            "node": "Route: human review (Not Contacted, high priority task)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route: ready for follow-up (Pre-Qualified, normal task)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: human review (Not Contacted, high priority task)": {
+      "main": [
+        [
+          {
+            "node": "Merge routes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route: ready for follow-up (Pre-Qualified, normal task)": {
+      "main": [
+        [
+          {
+            "node": "Merge routes",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge routes": {
+      "main": [
+        [
+          {
+            "node": "Write note on the lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write note on the lead": {
+      "main": [
+        [
+          {
+            "node": "Create follow-up or review task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create follow-up or review task": {
+      "main": [
+        [
+          {
+            "node": "Sync summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
