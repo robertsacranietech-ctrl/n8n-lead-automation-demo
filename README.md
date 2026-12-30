@@ -32,22 +32,22 @@ I also broke the AI step on purpose by pointing it at a model name that doesn't 
 flowchart TD
     A1[Manual run button] --> B[Load leads and call transcripts, sample files, or data posted by a CRM or form]
     A2[Webhook: CRM or form posts leads] --> B
-    B --> C[Clean and dedupe leads, lowercase emails, one phone format,, merge duplicates, flag missing email or phone]
+    B --> C[Clean and dedupe leads, lowercase emails, one phone format, merge duplicates, flag missing email or phone]
     C --> D[PII guard, swap emails and phone numbers for placeholders, and log each redaction]
     D --> E[AI: Basic LLM Chain, local model, Ollama qwen2.5-1.5b, retries up to 3 times]
     M[Local model: Ollama] -.-> E
     P[Structured Output Parser, checks the JSON against the schema, auto-fix asks the model to repair bad JSON] -.-> E
     E -- ok --> F[Validate JSON and route]
     E -- failed after retries --> X[Error branch, log the failure] --> F
-    F --> G{Confident, valid,, clear next step,, lead complete?}
+    F --> G{Confident, valid, clear next step, lead complete?}
     G -- yes --> R[Ready: simulated CRM update, call notes file keyed by call id]
     G -- no --> H[Needs review queue, a person checks it]
     R --> V[Evaluation, score AI against 6 hand-written expected answers]
     H --> V
-    V --> S[Save outputs and run report, records in, duplicates merged, review, ready,, errors, accuracy, time taken]
+    V --> S[Save outputs and run report, records in, duplicates merged, review, ready, errors, accuracy, time taken]
     S --> W[Reply to webhook with the run report]
 
-    T[Another AI agent] -- MCP --> T1[MCP Server Trigger, tool: summarise this call] --> T2[Same PII guard, AI chain,, parser and review rules] --> T
+    T[Another AI agent] -- MCP --> T1[MCP Server Trigger, tool: summarise this call] --> T2[Same PII guard, AI chain, parser and review rules] --> T
 ```
 
 The longer notes on why each piece is there are in [diagram.md](diagram.md), and [walkthrough.md](walkthrough.md) explains the build step by step, with the limits I found and five likely interview questions.
